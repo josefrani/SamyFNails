@@ -1,4 +1,4 @@
-const CACHE_NAME = "samyfnails-v4";
+const CACHE_NAME = "samyfnails-v6";
 const APP_FILES = ["/", "/index.html", "/styles.css", "/app.js", "/supabase-config.js", "/manifest.webmanifest"];
 
 self.addEventListener("install", event => {
@@ -22,4 +22,26 @@ self.addEventListener("fetch", event => {
       return response;
     }).catch(() => caches.match(event.request).then(cached => cached || caches.match("/")))
   );
+});
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(payload.title || "Samy F. Nails", {
+    body: payload.body || "Tenés una novedad sobre un turno.",
+    icon: "/icon-192.png", badge: "/icon-192.png",
+    tag: payload.tag || "samy-booking", renotify: false,
+    data: payload.data || { url: "/" }
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = event.notification.data?.url || "/";
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if ("focus" in client) { await client.focus(); if ("navigate" in client) await client.navigate(target); return; }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });
