@@ -274,3 +274,8 @@ footer .admin-link{color:#e3d5ed}
 }
 .settings-button:active{transform:scale(.94)}
 #continue-button{margin-top:20px}
+
+
+.customer-greeting{margin:0 0 4px;padding:13px 15px;border-radius:14px;background:#f1e8f7;color:#674783;text-align:center;font:700 16px 'DM Sans',sans-serif}
+.customer-fields{display:flex;flex-direction:column;gap:9px}
+#customer-edit{align-self:center;margin:0 0 5px}
