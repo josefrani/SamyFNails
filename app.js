@@ -395,8 +395,51 @@
   async function loadAdminData() {
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
-    await loadAdminWeek();
-    await loadAdminBookings();
+    await Promise.all([loadAdminServices(), loadAdminWeek(), loadAdminBookings()]);
+  }
+
+
+  async function loadAdminServices() {
+    const filter = encodeURIComponent(`(${SERVICE_NAMES.join(",")})`);
+    const rows = await adminApi(`/rest/v1/services?select=id,name,duration_minutes,active&name=in.${filter}&order=name.asc`);
+    const target = $("#admin-services-editor");
+    target.replaceChildren();
+    (rows || []).forEach((service) => {
+      const row = document.createElement("div");
+      row.className = "admin-service-row";
+      const label = document.createElement("label");
+      label.textContent = service.name;
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "15";
+      input.step = "15";
+      input.value = String(service.duration_minutes);
+      input.setAttribute("aria-label", `Duración de ${service.name} en minutos`);
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = "Guardar";
+      save.addEventListener("click", async () => {
+        const minutes = Number(input.value);
+        if (!Number.isInteger(minutes) || minutes < 15 || minutes > 480) {
+          alert("La duración debe estar entre 15 y 480 minutos.");
+          return;
+        }
+        save.disabled = true;
+        try {
+          await adminApi(`/rest/v1/services?id=eq.${encodeURIComponent(service.id)}`, {
+            method: "PATCH", body: { duration_minutes: minutes }
+          });
+          save.textContent = "Guardado";
+          setTimeout(() => { save.textContent = "Guardar"; }, 1600);
+        } catch (error) {
+          alert(error.message || "No se pudo guardar la duración.");
+        } finally {
+          save.disabled = false;
+        }
+      });
+      row.append(label, input, save);
+      target.append(row);
+    });
   }
 
   async function loadAdminWeek() {
