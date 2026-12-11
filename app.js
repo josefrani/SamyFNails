@@ -107,6 +107,18 @@
     return workMinutes ? workMinutes + 30 : 0;
   }
 
+  function serviceIconFor(name) {
+    const value = String(name || "").toLowerCase();
+    if (/pie|pedic/.test(value)) return "🦶";
+    if (/mano|manic/.test(value)) return "💅";
+    if (/soft.?gel|gel/.test(value)) return "✨";
+    if (/capp|nivel|refuer/.test(value)) return "💎";
+    if (/esmalt|tradicional/.test(value)) return "🎨";
+    if (/retiro|remoc/.test(value)) return "🫧";
+    if (/diseñ|nail art|decor/.test(value)) return "🌸";
+    return "💅";
+  }
+
   function renderServices() {
     grid.replaceChildren();
     for (const service of services) {
@@ -115,18 +127,31 @@
       card.className = "service-card" + (selectedServices.has(service.id) ? " selected" : "");
       card.setAttribute("aria-pressed", String(selectedServices.has(service.id)));
 
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "service-icon-wrap";
+      if (service.imageUrl) {
+        const image = document.createElement("img");
+        image.className = "service-icon-image";
+        image.src = service.imageUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.onerror = () => {
+          image.remove();
+          iconWrap.textContent = serviceIconFor(service.name);
+          iconWrap.classList.add("emoji-icon");
+        };
+        iconWrap.append(image);
+      } else {
+        iconWrap.textContent = serviceIconFor(service.name);
+        iconWrap.classList.add("emoji-icon");
+      }
       const name = document.createElement("span");
       name.className = "service-name";
       name.textContent = service.name;
-      if (service.imageUrl) {
-        card.style.backgroundImage = 'linear-gradient(180deg, #30233b00 25%, #30233b99 100%), url("' + service.imageUrl + '")';
-        card.style.backgroundSize = "cover";
-        card.style.backgroundPosition = "center";
-      }
       const check = document.createElement("span");
       check.className = "service-check";
       check.textContent = "✓";
-      card.append(name, check);
+      card.append(iconWrap, name, check);
 
       card.addEventListener("click", () => {
         if (selectedServices.has(service.id)) selectedServices.delete(service.id);
