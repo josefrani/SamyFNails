@@ -1,5 +1,5 @@
-const CACHE_NAME = "samyfnails-v6";
-const APP_FILES = ["/", "/index.html", "/styles.css", "/app.js", "/supabase-config.js", "/manifest.webmanifest"];
+const CACHE_NAME = "samyfnails-v7";
+const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./supabase-config.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
@@ -17,26 +17,29 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   event.respondWith(
     fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      if (response.ok && new URL(event.request.url).origin === self.location.origin) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      }
       return response;
-    }).catch(() => caches.match(event.request).then(cached => cached || caches.match("/")))
+    }).catch(() => caches.match(event.request).then(cached => cached || caches.match("./")))
   );
 });
+
 self.addEventListener("push", event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data ? event.data.text() : "" }; }
   event.waitUntil(self.registration.showNotification(payload.title || "Samy F. Nails", {
     body: payload.body || "Tenés una novedad sobre un turno.",
-    icon: "/icon-192.png", badge: "/icon-192.png",
-    tag: payload.tag || "samy-booking", renotify: false,
-    data: payload.data || { url: "/" }
+    tag: payload.tag || "samy-booking",
+    renotify: false,
+    data: payload.data || { url: self.registration.scope }
   }));
 });
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = event.notification.data?.url || "/";
+  const target = new URL(event.notification.data?.url || self.registration.scope, self.registration.scope).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
