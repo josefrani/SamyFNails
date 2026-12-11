@@ -87,3 +87,15 @@ footer span{color:#b58bb7}
 @media(max-width:350px){.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .promo-banner{margin:22px 0 4px;overflow:hidden;border-radius:18px;box-shadow:0 8px 22px #6d52751a;background:#eee6f5}.promo-banner img{display:block;width:100%;height:auto;max-height:280px;object-fit:cover}
+
+#admin-history-search{width:100%;min-height:42px;border:1px solid #e4dbea;border-radius:11px;padding:10px 12px;background:#fff;font:13px 'DM Sans',sans-serif;margin:8px 0}
+.client-history-card{background:#fff;border:1px solid #eee6f3;border-radius:13px;padding:11px 12px;margin-top:9px}
+.client-history-card summary{display:flex;flex-direction:column;gap:4px;cursor:pointer;list-style:none}
+.client-history-card summary::-webkit-details-marker{display:none}
+.client-history-card summary:after{content:"＋";align-self:flex-end;color:#9274b9;margin-top:-28px}
+.client-history-card[open] summary:after{content:"−"}
+.client-history-card summary strong{font-size:13px;color:#49385d}
+.client-history-card summary span{font-size:11px;color:#91859a}
+.history-booking{border-top:1px solid #f0eaf4;margin-top:10px;padding-top:9px}
+.history-booking strong{font-size:12px;color:#665474}
+.history-booking p{font-size:11px;color:#91859a;margin:4px 0 0}
