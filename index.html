@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#8d70bd">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=15">
+  <link rel="stylesheet" href="./styles.css?v=16">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -72,13 +72,24 @@
         <p id="admin-login-message" class="booking-message" role="status"></p>
       </div>
       <div id="admin-content" class="hidden">
-        <div class="admin-section">
+        <p class="admin-menu-hint">¿Qué querés configurar?</p>
+        <nav class="admin-shortcuts" aria-label="Secciones de administración">
+          <a class="admin-shortcut" href="#admin-notifications"><span class="admin-shortcut-icon">🔔</span><span>Notificaciones</span></a>
+          <a class="admin-shortcut" href="#admin-logo"><span class="admin-shortcut-icon">✦</span><span>Logo del salón</span></a>
+          <a class="admin-shortcut" href="#admin-promotion"><span class="admin-shortcut-icon">🖼️</span><span>Promoción</span></a>
+          <a class="admin-shortcut" href="#admin-services"><span class="admin-shortcut-icon">💅</span><span>Servicios</span></a>
+          <a class="admin-shortcut" href="#admin-hours"><span class="admin-shortcut-icon">🕒</span><span>Horarios</span></a>
+          <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
+          <a class="admin-shortcut" href="#admin-history"><span class="admin-shortcut-icon">👥</span><span>Historial</span></a>
+        </nav>
+
+        <div class="admin-section" id="admin-notifications">
           <h3>Notificaciones de Samy</h3>
           <p class="field-hint">Activá los avisos en este celular para recibir notificaciones de nuevos turnos y cancelaciones, incluso con la app cerrada.</p>
           <button id="admin-push-enable" class="primary-button" type="button">Activar notificaciones en este dispositivo</button>
           <p id="admin-push-message" class="booking-message" role="status" aria-live="polite"></p>
         </div>
-        <div class="admin-section">
+        <div class="admin-section" id="admin-logo">
           <h3>Logo del salón</h3>
           <p class="field-hint">Subí el logo que querés mostrar arriba en la página. Podés reemplazarlo cuando quieras.</p>
           <input id="admin-logo-file" type="file" accept="image/jpeg,image/png,image/webp">
@@ -86,7 +97,7 @@
           <button id="admin-logo-remove" class="admin-link" type="button">Volver al logo original</button>
           <p id="admin-logo-message" class="booking-message" role="status"></p>
         </div>
-        <div class="admin-section">
+        <div class="admin-section" id="admin-promotion">
           <h3>Promoción de la página</h3>
           <p class="field-hint">Subí una imagen JPG, PNG o WEBP de hasta 5 MB. Recomendado: 1200 × 600 px.</p>
           <input id="admin-promo-file" type="file" accept="image/jpeg,image/png,image/webp">
@@ -94,7 +105,7 @@
           <button id="admin-promo-remove" class="admin-link" type="button">Quitar promoción</button>
           <p id="admin-promo-message" class="booking-message" role="status"></p>
         </div>
-        <div class="admin-section">
+        <div class="admin-section" id="admin-services">
           <h3>Servicios y duración</h3>
           <p class="field-hint">Podés cambiar nombres, duración, activar o pausar servicios y subir fotos JPG, PNG o WEBP de hasta 5 MB. El margen de 30 minutos se suma automáticamente una sola vez.</p>
           <div id="admin-services-editor"></div>
@@ -106,7 +117,7 @@
             <p id="admin-services-message" class="booking-message" role="status"></p>
           </div>
         </div>
-        <div class="admin-section">
+        <div class="admin-section" id="admin-hours">
           <h3>Horarios de atención</h3>
           <label for="admin-week">Semana a configurar</label>
           <input id="admin-week" type="date">
@@ -115,12 +126,12 @@
           <button id="admin-save-week" class="primary-button" type="button">Guardar horarios</button>
           <p id="admin-week-message" class="booking-message" role="status"></p>
         </div>
-        <div class="admin-section">
+        <div class="admin-section" id="admin-upcoming">
           <h3>Próximos turnos</h3>
           <p class="field-hint">Acá solo aparecen los turnos pendientes o confirmados que todavía no pasaron.</p>
           <div id="admin-bookings"><p class="field-hint">Cargando turnos…</p></div>
         </div>
-        <div class="admin-section">
+        <div class="admin-section" id="admin-history">
           <h3>Historial de clientas</h3>
           <p class="field-hint">Cada clienta queda agrupada por su teléfono, con sus turnos anteriores y cancelados.</p>
           <input id="admin-history-search" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar clienta">
@@ -132,6 +143,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=15" defer></script>
+  <script src="./app.js?v=16" defer></script>
 </body>
 </html>
