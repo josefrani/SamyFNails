@@ -62,10 +62,7 @@
   }
 
   async function loadServices() {
-    const [rows, pairs] = await Promise.all([
-      api("/rest/v1/services?select=id,name,duration_minutes,image_url&active=eq.true&order=name.asc"),
-      api("/rest/v1/service_parallel?select=service_id,parallel_service_id")
-    ]);
+    const rows = await api("/rest/v1/services?select=id,name,duration_minutes,image_url&active=eq.true&order=name.asc");
 
     services = (rows || []).map((row) => ({
       id: String(row.id),
@@ -73,14 +70,22 @@
       duration: Number(row.duration_minutes) || 60,
       imageUrl: row.image_url || ""
     }));
-    parallelPairs = new Set((pairs || []).map((pair) => pairKey(pair.service_id, pair.parallel_service_id)));
+
+    // Los servicios deben mostrarse aunque la consulta de paralelismos falle.
+    renderServices();
+    parallelPairs = new Set();
+    try {
+      const pairs = await api("/rest/v1/service_parallel?select=service_id,parallel_service_id");
+      parallelPairs = new Set((pairs || []).map((pair) => pairKey(pair.service_id, pair.parallel_service_id)));
+    } catch (error) {
+      console.warn("No se pudieron cargar las relaciones de servicios paralelos:", error);
+    }
 
     if (!services.length) {
       $("#connection-note").textContent = "Todavía no hay servicios activos para reservar.";
       return;
     }
     $("#connection-note").textContent = "Servicios del salón actualizados.";
-    renderServices();
     loadPromotion().catch(() => {});
     loadSalonLogo().catch(() => {});
   }
