@@ -121,11 +121,12 @@
       card.append(name, check);
 
       card.addEventListener("click", () => {
-        if (selectedServices.has(service.id)) selectedServices.delete(service.id);
-        else selectedServices.add(service.id);
+        selectedServices.clear();
+        selectedServices.add(service.id);
         selectedSlot = "";
         renderServices();
-        continueButton.disabled = selectedServices.size === 0;
+        continueButton.disabled = false;
+        continueButton.click();
       });
       grid.append(card);
     }
