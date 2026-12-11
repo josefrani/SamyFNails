@@ -111,14 +111,18 @@
   }
 
   function serviceIconFor(name) {
-    const value = String(name || "").toLowerCase();
-    if (/pie|pedic/.test(value)) return "🦶";
-    if (/mano|manic/.test(value)) return "💅";
-    if (/soft.?gel|gel/.test(value)) return "✨";
-    if (/capp|nivel|refuer/.test(value)) return "💎";
-    if (/esmalt|tradicional/.test(value)) return "🎨";
-    if (/retiro|remoc/.test(value)) return "🫧";
-    if (/diseñ|nail art|decor/.test(value)) return "🌸";
+    const value = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    // Primero los servicios específicos para evitar que "gel" o "semi"
+    // terminen mostrando el icono genérico de manicura.
+    if (/pedic|\bpie(s)?\b/.test(value)) return "🦶";
+    if (/soft\s?-?gel|extension(es)?|unas? esculpidas/.test(value)) return "✨";
+    if (/capp|nivelacion|refuerzo|kapping/.test(value)) return "💎";
+    if (/retiro|remocion|quitar|des esmal/.test(value)) return "🫧";
+    if (/diseno|nail\s?art|decoracion|dibujos?/.test(value)) return "🌸";
+    if (/esmaltado?\s?tradicional|tradicional/.test(value)) return "💅";
+    if (/semipermanente|semi\b|manic|\bmano(s)?\b/.test(value)) return "💅";
+
     return "💅";
   }
 
