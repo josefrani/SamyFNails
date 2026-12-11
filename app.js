@@ -5,6 +5,9 @@
   const CUSTOMER_KEY = "samyFNailsCustomerV1";
   const PROMO_SETTING_ID = "promo_banner";
   const LOGO_SETTING_ID = "salon_logo";
+  const ARCHIVED_CLIENTS_SETTING_ID = "archived_history_clients";
+  let archivedHistoryClients = new Set();
+  let showArchivedHistoryClients = false;
   const DEFAULT_LOGO_URL = "https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png";
 
   let services = [];
@@ -878,6 +881,19 @@
     });
   }
 
+  function historyClientKey(client) {
+    const phone = String(client.phone || "").replace(/\s+/g, "");
+    return phone || String(client.name || "sin teléfono").trim().toLowerCase();
+  }
+
+  async function saveArchivedHistoryClients() {
+    await adminApi("/rest/v1/settings?on_conflict=id", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: { id: ARCHIVED_CLIENTS_SETTING_ID, value: { keys: [...archivedHistoryClients] } }
+    });
+  }
+
   function renderClientHistory(bookings) {
     const target = $("#admin-client-history");
     const search = ($("#admin-history-search")?.value || "").trim().toLowerCase();
@@ -893,10 +909,13 @@
       clients.get(key).bookings.push(booking);
     });
     const rows = [...clients.values()].filter(client =>
-      (client.name + " " + client.phone).toLowerCase().includes(search)
+      (client.name + " " + client.phone).toLowerCase().includes(search) &&
+      archivedHistoryClients.has(historyClientKey(client)) === showArchivedHistoryClients
     ).sort((a,b) => a.name.localeCompare(b.name, "es"));
+    const toggle = $("#admin-history-toggle");
+    if (toggle) toggle.textContent = showArchivedHistoryClients ? "Volver al historial" : "Ver clientas ocultas";
     if (!rows.length) {
-      target.textContent = history.length ? "No hay clientas que coincidan con la búsqueda." : "Todavía no hay turnos anteriores.";
+      target.textContent = showArchivedHistoryClients ? "No hay clientas ocultas." : (history.length ? "No hay clientas que coincidan con la búsqueda." : "Todavía no hay turnos anteriores.");
       return;
     }
     rows.forEach(client => {
@@ -909,6 +928,30 @@
       meta.textContent = (client.phone || "Sin teléfono") + " · " + client.bookings.length + (client.bookings.length === 1 ? " turno" : " turnos");
       summary.append(title, meta);
       details.append(summary);
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "history-archive-button";
+      action.textContent = showArchivedHistoryClients ? "Restaurar al historial" : "Ocultar del historial";
+      action.addEventListener("click", async () => {
+        action.disabled = true;
+        const key = historyClientKey(client);
+        if (!showArchivedHistoryClients && !confirm("¿Ocultar a " + (client.name || "esta clienta") + " del historial? Sus turnos se conservarán.")) {
+          action.disabled = false;
+          return;
+        }
+        if (showArchivedHistoryClients) archivedHistoryClients.delete(key);
+        else archivedHistoryClients.add(key);
+        try {
+          await saveArchivedHistoryClients();
+          renderClientHistory(cachedAdminBookings);
+        } catch (error) {
+          if (showArchivedHistoryClients) archivedHistoryClients.add(key);
+          else archivedHistoryClients.delete(key);
+          alert(error.message || "No se pudo actualizar el historial.");
+          action.disabled = false;
+        }
+      });
+      details.append(action);
       client.bookings.sort((a,b) =>
         String(b.booking_date).localeCompare(String(a.booking_date)) ||
         String(b.start_time).localeCompare(String(a.start_time))
@@ -932,6 +975,8 @@
     target.textContent = "Cargando turnos…";
     try {
       cachedAdminBookings = await adminApi("/rest/v1/bookings?select=id,client_name,client_phone,booking_date,start_time,duration_minutes,status&order=booking_date.desc,start_time.asc&limit=1000");
+      const archivedRows = await adminApi("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(ARCHIVED_CLIENTS_SETTING_ID));
+      archivedHistoryClients = new Set(archivedRows?.[0]?.value?.keys || []);
       renderUpcomingBookings(cachedAdminBookings || []);
       renderClientHistory(cachedAdminBookings || []);
     } catch (error) {
@@ -940,6 +985,10 @@
   }
 
   $("#admin-history-search").addEventListener("input", () => renderClientHistory(cachedAdminBookings));
+  $("#admin-history-toggle").addEventListener("click", () => {
+    showArchivedHistoryClients = !showArchivedHistoryClients;
+    renderClientHistory(cachedAdminBookings);
+  });
 
   async function updateBookingStatus(id, status) {
     try {
