@@ -1,4 +1,4 @@
-const CACHE_NAME = "samyfnails-v9";
+const CACHE_NAME = "samyfnails-v10";
 const APP_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./supabase-config.js", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
