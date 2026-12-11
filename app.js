@@ -140,6 +140,24 @@
     }
   }
 
+  function renderCustomerProfile(editing = false) {
+    const saved = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
+    const hasProfile = Boolean(saved?.name && saved?.phone);
+    const fields = $("#customer-fields");
+    const greeting = $("#customer-greeting");
+    const editButton = $("#customer-edit");
+    if (hasProfile) {
+      greeting.textContent = editing ? "" : "¡Qué bueno verte, " + saved.name.split(" ")[0] + "! 💜";
+      greeting.classList.toggle("hidden", editing);
+      editButton.classList.toggle("hidden", editing);
+      fields.classList.toggle("hidden", !editing);
+    } else {
+      greeting.classList.add("hidden");
+      editButton.classList.add("hidden");
+      fields.classList.remove("hidden");
+    }
+  }
+
   function restoreCustomer() {
     try {
       const saved = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
@@ -147,16 +165,18 @@
         $("#client-name").value = saved.name || "";
         $("#client-phone").value = saved.phone || "";
       }
+      renderCustomerProfile(false);
     } catch {
       localStorage.removeItem(CUSTOMER_KEY);
     }
   }
 
   function saveCustomer() {
-    localStorage.setItem(CUSTOMER_KEY, JSON.stringify({
-      name: $("#client-name").value.trim(),
-      phone: $("#client-phone").value.trim()
-    }));
+    const name = $("#client-name").value.trim();
+    const phone = $("#client-phone").value.trim();
+    if (!name || !phone) return;
+    localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name, phone }));
+    renderCustomerProfile(false);
   }
 
   let weekOffset = 0;
@@ -198,8 +218,7 @@
             selectedSlot=time; dateInput.value=date;
             agenda.querySelectorAll(".slot").forEach(el=>el.classList.remove("selected"));
             button.classList.add("selected");
-            bookingButton.disabled = false;
-            bookingButton.click();
+            submitBooking();
           });
           times.append(button);
         });
@@ -234,8 +253,10 @@
   $("#week-next").addEventListener("click", () => { weekOffset++; loadWeek(); });
   $("#client-name").addEventListener("change", saveCustomer);
   $("#client-phone").addEventListener("change", saveCustomer);
+  $("#customer-edit").addEventListener("click", () => renderCustomerProfile(true));
+  bookingButton.addEventListener("click", submitBooking);
 
-  bookingButton.addEventListener("click", async () => {
+  async function submitBooking() {
     if (bookingInProgress) return;
     const name = $("#client-name").value.trim();
     const phone = $("#client-phone").value.trim();
@@ -281,7 +302,7 @@
       bookingInProgress = false;
       bookingButton.disabled = !selectedSlot;
     }
-  });
+  }
 
 
   const ADMIN_SESSION_KEY = "samyFNailsAdminSession";
