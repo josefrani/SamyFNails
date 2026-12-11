@@ -447,3 +447,6 @@ footer .admin-link{color:#e3d5ed}
 .admin-shortcut-icon{font-size:22px;line-height:1}
 .admin-section[id]{scroll-margin-top:12px}
 @media(max-width:360px){.admin-shortcuts{gap:7px}.admin-shortcut{min-height:80px;font-size:10px}}
+
+.history-archive-button{margin-top:10px;border:1px solid #e5d9ed;border-radius:9px;background:#f8f4fb;color:#795b91;padding:7px 10px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+.history-archive-button:disabled{opacity:.55}
