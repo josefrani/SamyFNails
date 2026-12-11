@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#8d70bd">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=18">
+  <link rel="stylesheet" href="./styles.css?v=19">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -18,6 +18,18 @@
 
     <section id="services-screen" class="screen">
       <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
+      <section id="client-upcoming-card" class="client-upcoming-card hidden" aria-live="polite">
+        <p class="client-upcoming-eyebrow">TU PRÓXIMO MOMENTO ES PARA VOS</p>
+        <h2 id="client-upcoming-greeting">¡Hola!</h2>
+        <p class="client-upcoming-welcome">Qué lindo volver a recibirte. 💜</p>
+        <div class="client-booking-details">
+          <div class="client-booking-person"><span>RESERVADO PARA</span><strong id="client-booking-name"></strong></div>
+          <div class="client-booking-time"><span>TE ESPERO A LAS</span><strong id="client-booking-time"></strong></div>
+          <p id="client-booking-date" class="client-booking-date"></p>
+          <p id="client-booking-services" class="client-booking-services"></p>
+        </div>
+        <p class="client-upcoming-closing">¡Nos vemos pronto! Gracias por elegir Samy F. Nails. ✨</p>
+      </section>
       <div class="intro">
         <p class="eyebrow">TU MOMENTO ES AHORA</p>
         <h2>¿Qué hacemos hoy?</h2>
@@ -153,6 +165,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=18" defer></script>
+  <script src="./app.js?v=19" defer></script>
 </body>
 </html>
