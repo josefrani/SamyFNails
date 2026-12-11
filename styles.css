@@ -450,3 +450,193 @@ footer .admin-link{color:#e3d5ed}
 
 .history-archive-button{margin-top:10px;border:1px solid #e5d9ed;border-radius:9px;background:#f8f4fb;color:#795b91;padding:7px 10px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
 .history-archive-button:disabled{opacity:.55}
+
+
+/* Samy FNails · pulido visual de la experiencia actual (sin tocar la lógica) */
+:root{
+  color-scheme:light;
+  --samy-violet:#76529a;
+  --samy-deep:#4b3267;
+  --samy-lilac:#eadcf4;
+  --samy-pink:#f5e5ef;
+  --samy-white:#fffaff;
+}
+html,body{
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(216,190,235,.45),transparent 34%),
+    radial-gradient(ellipse at 95% 22%,rgba(243,211,230,.24),transparent 32%),
+    linear-gradient(150deg,#79599b 0%,#694887 52%,#8060a1 100%);
+}
+body{color:var(--samy-white)}
+.app-shell{
+  width:min(100%,620px);
+  padding:20px 18px 22px;
+}
+.brand{
+  min-height:116px;
+  padding:8px 8px 20px;
+}
+.salon-logo{
+  max-width:min(82%,320px);
+  max-height:126px;
+  filter:drop-shadow(0 7px 16px rgba(45,25,65,.28));
+}
+.settings-button{
+  width:35px;height:35px;top:7px;right:2px;
+  border:1px solid rgba(255,255,255,.58);
+  background:rgba(255,255,255,.16);
+  color:#fff;
+}
+.home-greeting{
+  display:block;
+  margin:0 0 16px;
+  padding:13px 16px;
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:17px;
+  background:linear-gradient(110deg,rgba(255,255,255,.96),rgba(246,233,250,.94));
+  color:var(--samy-deep);
+  box-shadow:0 7px 20px rgba(45,25,65,.15);
+  font-size:15px;
+}
+#services-screen .intro{
+  margin:0 0 17px;
+  padding:17px 18px 16px;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:21px;
+  background:linear-gradient(125deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+  box-shadow:0 8px 22px rgba(45,25,65,.10);
+}
+#services-screen .intro .eyebrow{
+  margin-bottom:6px;
+  color:#eadcf5;
+  font-size:9px;
+  letter-spacing:2px;
+}
+#services-screen .intro h2{
+  margin:0 0 5px;
+  color:#fff;
+  font-size:clamp(25px,6vw,30px);
+  letter-spacing:-.5px;
+  text-shadow:0 2px 12px rgba(48,28,67,.22);
+}
+#services-screen .intro>p:not(.eyebrow){
+  margin:0;
+  color:#f3eaf8;
+  font-size:12px;
+  line-height:1.5;
+}
+#services-screen .services-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:18px 10px !important;
+  margin-top:18px;
+}
+#services-screen .services-grid .service-card{
+  gap:8px !important;
+  padding:0 2px 4px !important;
+  border-radius:14px !important;
+}
+#services-screen .service-icon-wrap{
+  width:clamp(56px,16vw,72px);
+  height:clamp(56px,16vw,72px);
+  border:2px solid rgba(255,255,255,.9);
+  border-radius:21px;
+  background:linear-gradient(145deg,#fbf5ff,#e5d3f0);
+  box-shadow:0 7px 16px rgba(42,24,60,.25),inset 0 1px 0 rgba(255,255,255,.8);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+#services-screen .service-icon-image{object-fit:cover}
+#services-screen .service-icon-wrap.emoji-icon{
+  background:linear-gradient(145deg,#f8effb,#dfc9ee);
+}
+#services-screen .service-name{
+  color:#fff !important;
+  font-size:clamp(10px,2.9vw,12px) !important;
+  line-height:1.2 !important;
+  font-weight:700 !important;
+  text-shadow:0 2px 7px rgba(42,24,60,.5) !important;
+}
+#services-screen .service-card.selected .service-icon-wrap{
+  transform:translateY(-2px);
+  border-color:#fff;
+  box-shadow:0 0 0 3px #f3dff5,0 9px 18px rgba(42,24,60,.32);
+}
+#services-screen .service-card.selected .service-name{color:#ffe8fa !important}
+#services-screen .service-check{
+  right:calc(50% - 39px) !important;
+  top:-6px !important;
+  width:21px !important;height:21px !important;
+  border:2px solid var(--samy-violet);
+  background:#fff !important;color:var(--samy-violet) !important;
+}
+#continue-button{
+  width:100%;
+  min-height:49px;
+  margin-top:22px;
+  border:1px solid rgba(255,255,255,.8);
+  border-radius:16px;
+  background:linear-gradient(110deg,#fffaff,#eadcf4);
+  color:#62427f;
+  box-shadow:0 8px 20px rgba(43,25,61,.2);
+  font-weight:800;
+}
+#continue-button:disabled{opacity:.58}
+#promo-banner{
+  margin-top:22px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.6);
+  border-radius:19px;
+  box-shadow:0 10px 24px rgba(43,25,61,.2);
+}
+#calendar-screen .intro{
+  margin:14px 0 16px;
+  padding:18px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:20px;
+  background:rgba(255,255,255,.11);
+}
+#calendar-screen .intro .eyebrow{color:#eadcf5}
+#calendar-screen .intro h2{color:#fff}
+#calendar-screen .intro>p:not(.eyebrow){color:#f1e8f7}
+.booking-form{
+  padding:16px;
+  border:1px solid rgba(255,255,255,.7);
+  border-radius:21px;
+  background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(246,238,250,.96));
+  color:var(--samy-deep);
+  box-shadow:0 10px 26px rgba(43,25,61,.18);
+}
+.week-navigation{color:var(--samy-deep)}
+.week-navigation button{
+  border:1px solid #dfd0eb;
+  background:#f7f0fb;
+  color:#76529a;
+}
+.daycard{
+  border:1px solid #e5d7ef;
+  border-radius:15px;
+  background:linear-gradient(160deg,#fff,#f7f0fb);
+  box-shadow:0 5px 14px rgba(93,66,117,.08);
+}
+.dayname{color:#5a426e;font-weight:800}
+.daydate{color:#9a89a6}
+.slot{
+  border:1px solid #b9dcc6;
+  border-radius:10px;
+  background:#edf8f1;
+  color:#36764b;
+}
+.calendar-legend{color:#8d7c99}
+footer{
+  padding:25px 0 5px;
+  color:#eadcf4;
+  letter-spacing:.2px;
+}
+footer .footer-heart{color:#f6c9e5}
+@media(max-width:360px){
+  .app-shell{padding-left:14px;padding-right:14px}
+  .brand{min-height:105px}
+  #services-screen .services-grid{gap:15px 6px !important}
+  #services-screen .service-icon-wrap{width:53px;height:53px;border-radius:17px}
+  #services-screen .service-name{font-size:10px !important}
+  .booking-form{padding:12px}
+}
