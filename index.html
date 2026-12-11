@@ -12,8 +12,7 @@
 <body>
   <main class="app-shell">
     <header class="brand">
-      <div class="brand-mark">SF</div>
-      <div class="brand-copy"><p class="eyebrow">BEAUTY STUDIO</p><h1>Samy F. Nails</h1><p class="brand-subtitle">Un momento para vos</p></div>
+      <img id="salon-logo" class="salon-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy" onerror="this.style.display='none'">
     </header>
 
     <section id="services-screen" class="screen">
@@ -73,6 +72,14 @@
           <p class="field-hint">Activá los avisos en este celular para recibir notificaciones de nuevos turnos y cancelaciones, incluso con la app cerrada.</p>
           <button id="admin-push-enable" class="primary-button" type="button">Activar notificaciones en este dispositivo</button>
           <p id="admin-push-message" class="booking-message" role="status" aria-live="polite"></p>
+        </div>
+        <div class="admin-section">
+          <h3>Logo del salón</h3>
+          <p class="field-hint">Subí el logo que querés mostrar arriba en la página. Podés reemplazarlo cuando quieras.</p>
+          <input id="admin-logo-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <button id="admin-logo-upload" class="primary-button" type="button">Cambiar logo</button>
+          <button id="admin-logo-remove" class="admin-link" type="button">Volver al logo original</button>
+          <p id="admin-logo-message" class="booking-message" role="status"></p>
         </div>
         <div class="admin-section">
           <h3>Promoción de la página</h3>
