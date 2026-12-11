@@ -462,3 +462,24 @@ footer .admin-link{color:#e3d5ed}
 }
 .whatsapp-contact svg{width:20px;height:20px;flex:0 0 20px}
 .whatsapp-contact:active{transform:scale(.97)}
+
+
+/* Tarjeta del próximo turno de la clienta */
+.client-upcoming-card{
+  margin:2px 0 18px;padding:25px 20px 22px;border:1px solid #ffffff9c;
+  border-radius:25px;background:linear-gradient(150deg,#f4eafa 0%,#e5d4ef 48%,#f8eaf1 100%);
+  color:#563d68;text-align:center;box-shadow:0 12px 28px #39244a35;
+}
+.client-upcoming-eyebrow{margin:0 0 9px;color:#9672a9;font:700 9px 'DM Sans',sans-serif;letter-spacing:2px}
+.client-upcoming-card h2{margin:0;color:#593d70;font:700 27px 'DM Sans',sans-serif}
+.client-upcoming-welcome{margin:6px 0 18px;color:#8a7095;font:13px 'DM Sans',sans-serif}
+.client-booking-details{padding:17px 15px 14px;border:1px solid #ffffffd9;border-radius:18px;background:#ffffffbd;box-shadow:0 5px 16px #6c4b7d16}
+.client-booking-person,.client-booking-time{display:flex;flex-direction:column;gap:4px}
+.client-booking-person span,.client-booking-time span{color:#987da2;font:700 9px 'DM Sans',sans-serif;letter-spacing:1.5px}
+.client-booking-person strong{color:#67477c;font:700 20px 'DM Sans',sans-serif}
+.client-booking-time{margin:14px 0 10px;padding:12px 8px;border-radius:14px;background:linear-gradient(135deg,#805ca0,#a17cba);color:#fff}
+.client-booking-time span{color:#f2e8f7}
+.client-booking-time strong{color:#fff;font:700 36px 'DM Sans',sans-serif;letter-spacing:1px}
+.client-booking-date{margin:0;color:#634a72;font:700 14px 'DM Sans',sans-serif;text-transform:capitalize}
+.client-booking-services{margin:7px 0 0;color:#897493;font:12px 'DM Sans',sans-serif}
+.client-upcoming-closing{margin:17px 0 0;color:#80668d;font:italic 12px 'DM Sans',sans-serif;line-height:1.5}
