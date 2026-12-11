@@ -17,6 +17,7 @@
     </header>
 
     <section id="services-screen" class="screen">
+      <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
       <div class="intro">
         <p class="eyebrow">TU MOMENTO ES AHORA</p>
         <h2>¿Qué hacemos hoy?</h2>
@@ -24,8 +25,8 @@
         <p id="connection-note" class="hidden" aria-live="polite">Conectando con el salón…</p>
       </div>
       <div id="services-grid" class="services-grid" aria-live="polite"></div>
-      <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
       <button id="continue-button" class="primary-button" disabled>Ver horarios</button>
+      <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
     </section>
 
     <section id="calendar-screen" class="screen hidden">
@@ -36,7 +37,6 @@
         <p id="selected-summary">Tus servicios seleccionados</p>
       </div>
       <div class="booking-form">
-        <p id="customer-greeting" class="customer-greeting hidden" aria-live="polite"></p>
         <button id="customer-edit" class="admin-link hidden" type="button">¿No sos vos? Cambiar mis datos</button>
         <div id="customer-fields" class="customer-fields">
           <label for="client-name">Tu nombre</label>
