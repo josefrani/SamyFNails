@@ -392,6 +392,44 @@
     }
   }
 
+  const VAPID_PUBLIC_KEY = "BBI5yBzML3lYvApETlPC_41Pigh4xTqgCHB5ToUS74PvU0ma4SkAWjQvmcJQ6naIFnKAVaLvFt5ffEvT9tPqpGw";
+  function applicationServerKey(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    return Uint8Array.from(raw, (char) => char.charCodeAt(0));
+  }
+
+  async function enableAdminPush() {
+    const button = $("#admin-push-enable");
+    const message = $("#admin-push-message");
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      message.textContent = "Este navegador no admite notificaciones push. Instalá la app en Android y abrila desde su ícono.";
+      return;
+    }
+    if (!adminSession?.access_token || !adminSession?.user?.id) { message.textContent = "Primero ingresá al panel de Samy."; return; }
+    button.disabled = true;
+    message.textContent = "Activando notificaciones…";
+    try {
+      const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+      if (permission !== "granted") throw new Error("No se concedió permiso para mostrar notificaciones. Revisá los permisos de la app en Android.");
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey(VAPID_PUBLIC_KEY) });
+      const json = subscription.toJSON();
+      if (!json.keys?.p256dh || !json.keys?.auth) throw new Error("El navegador no devolvió las claves de la suscripción.");
+      await adminApi("/rest/v1/samy_push_subscriptions?on_conflict=endpoint", {
+        method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+        body: { user_id: adminSession.user.id, endpoint: json.endpoint, p256dh: json.keys.p256dh, auth_secret: json.keys.auth, updated_at: new Date().toISOString() }
+      });
+      message.textContent = "¡Notificaciones activadas en este dispositivo! Samy recibirá avisos de nuevos turnos y cancelaciones.";
+      message.className = "booking-message success";
+      button.textContent = "Notificaciones activadas";
+    } catch (error) {
+      message.textContent = error.message || "No se pudieron activar las notificaciones.";
+      message.className = "booking-message";
+    } finally { button.disabled = false; }
+  }
   function logoutAdmin() {
     adminSession = null;
     localStorage.removeItem(ADMIN_SESSION_KEY);
@@ -807,6 +845,7 @@
   }));
   $("#admin-save-week").addEventListener("click", saveAdminWeek);
   $("#admin-add-service").addEventListener("click", createAdminService);
+  $("#admin-push-enable").addEventListener("click", enableAdminPush);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
 
