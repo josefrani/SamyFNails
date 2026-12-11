@@ -63,3 +63,8 @@ footer span{color:#b58bb7}
 .admin-booking-actions{display:flex;gap:8px;margin-top:10px}
 .admin-booking-actions button{border:1px solid #d9c9e8;border-radius:10px;background:#f7f2fb;color:#654b80;padding:8px 12px;font:600 12px 'DM Sans',sans-serif}
 #admin-login .primary-button,#admin-content .primary-button{margin-top:14px}
+
+.admin-service-row{display:grid;grid-template-columns:minmax(0,1fr) 86px auto;align-items:center;gap:8px;background:#fff;border:1px solid #eee6f3;border-radius:12px;padding:9px;margin-top:8px}
+.admin-service-row label{font-size:12px;font-weight:700;color:#665474}
+.admin-service-row input{width:100%;min-width:0;border:1px solid #e4dbea;border-radius:9px;padding:9px;font:13px 'DM Sans',sans-serif}
+.admin-service-row button{border:1px solid #d9c9e8;border-radius:9px;background:#f7f2fb;color:#654b80;padding:9px 10px;font:600 11px 'DM Sans',sans-serif}
