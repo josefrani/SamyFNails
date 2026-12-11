@@ -181,3 +181,71 @@ footer .admin-link{flex-basis:100%;font-size:9px;color:#b3a4b8;text-decoration:n
  .service-card{min-height:155px}
  .service-name{font-size:13px}
 }
+
+
+/* Recuperación del diseño aprobado: fondo violeta, detalles lila y blanco */
+:root{font-family:'DM Sans',sans-serif;color:#fff;background:#76529a}
+html,body{
+  min-height:100%;
+  background:
+    radial-gradient(ellipse at 15% 5%,#a783c4 0%,transparent 38%),
+    radial-gradient(ellipse at 92% 48%,#8963aa 0%,transparent 42%),
+    linear-gradient(145deg,#8060a3 0%,#6f4b91 48%,#79569b 100%);
+}
+.app-shell{width:min(100%,620px);padding:24px 18px 18px}
+.brand{padding:5px 3px 24px;gap:12px}
+.brand-mark{
+  width:52px;height:52px;border-radius:18px;
+  background:linear-gradient(145deg,#eadcf2,#c8addd);
+  color:#76558f;border:1px solid #ffffffaa;
+  box-shadow:0 7px 20px #3e285744
+}
+.brand .eyebrow{color:#eadcf2}
+.brand h1{color:#fff;font-size:25px}
+.brand-subtitle{color:#e6d8ed}
+#services-screen .intro{
+  margin:0 0 19px;padding:3px 2px 8px;
+  border-radius:0;background:transparent;box-shadow:none;overflow:visible
+}
+#services-screen .intro:after{content:none}
+#services-screen .intro .eyebrow{color:#e6d4f0}
+#services-screen .intro h2{
+  color:#fff;font-size:29px;max-width:none;
+  text-shadow:0 2px 12px #49315e55
+}
+#services-screen .intro>p:not(.eyebrow){
+  color:#f0e8f5;max-width:none;font-size:13px
+}
+.services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.service-card{
+  aspect-ratio:1/1;min-height:0;height:auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;border:1px solid #ffffffa8;border-radius:19px;
+  background:linear-gradient(145deg,#e6d8ef 0%,#c4a9d9 100%);
+  box-shadow:0 8px 20px #422b5a35,inset 0 1px 0 #ffffffb8
+}
+.service-card:nth-child(2){background:linear-gradient(145deg,#f0dfe9,#d5b5d0)}
+.service-card:nth-child(3){background:linear-gradient(145deg,#e7dff0,#b9a6d0)}
+.service-card:nth-child(4){background:linear-gradient(145deg,#eee3f1,#c9b1d8)}
+.service-card:nth-child(5){background:linear-gradient(145deg,#e5d9ee,#bda3d0)}
+.service-card:nth-child(6){background:linear-gradient(145deg,#f0e2eb,#c9a9c6)}
+.service-card:before{
+  background:linear-gradient(145deg,#53356b16,#53356b52);
+}
+.service-name{
+  position:relative;inset:auto;display:block;width:100%;
+  color:#fff;text-align:center;font-size:15px;line-height:1.25;
+  text-shadow:0 2px 8px #352043a8;
+  overflow-wrap:anywhere
+}
+.service-check{top:9px;right:9px}
+.service-card.selected{
+  border:2px solid #fff;transform:scale(.985);
+  box-shadow:0 0 0 3px #d9c2e9aa,0 9px 22px #3d27544d
+}
+.promo-banner{border:1px solid #ffffffaa;box-shadow:0 8px 22px #422b5a35}
+footer{color:#e5d7ed}
+footer .footer-heart{color:#f2c7e5}
+footer .admin-link{color:#e3d5ed}
+@media(min-width:480px){.service-card{min-height:0;height:auto;aspect-ratio:1/1}}
+@media(max-width:350px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{min-height:0}}
