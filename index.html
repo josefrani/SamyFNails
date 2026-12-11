@@ -36,10 +36,14 @@
         <p id="selected-summary">Tus servicios seleccionados</p>
       </div>
       <div class="booking-form">
-        <label for="client-name">Tu nombre</label>
-        <input id="client-name" type="text" maxlength="200" autocomplete="name" placeholder="Nombre y apellido">
-        <label for="client-phone">Tu teléfono</label>
-        <input id="client-phone" type="tel" maxlength="80" autocomplete="tel" placeholder="Tu número de WhatsApp">
+        <p id="customer-greeting" class="customer-greeting hidden" aria-live="polite"></p>
+        <button id="customer-edit" class="admin-link hidden" type="button">¿No sos vos? Cambiar mis datos</button>
+        <div id="customer-fields" class="customer-fields">
+          <label for="client-name">Tu nombre</label>
+          <input id="client-name" type="text" maxlength="200" autocomplete="name" placeholder="Nombre y apellido">
+          <label for="client-phone">Tu teléfono</label>
+          <input id="client-phone" type="tel" maxlength="80" autocomplete="tel" placeholder="Tu número de WhatsApp">
+        </div>
         <input id="booking-date" type="hidden">
         <div class="week-navigation">
           <button id="week-prev" type="button" aria-label="Semana anterior">‹</button>
