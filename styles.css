@@ -31,3 +31,15 @@ h1{font-family:'Playfair Display',serif;font-size:23px;margin:0;color:#49385d}
 footer{text-align:center;color:#a69aaa;font-size:11px;margin-top:auto;padding:34px 0 5px}
 footer span{color:#b58bb7}
 @media(min-width:480px){.service-card{min-height:190px}}
+
+.booking-form{display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid #e8deef;border-radius:22px;padding:20px;box-shadow:0 8px 24px #6d52750a}
+.booking-form label{font-size:12px;font-weight:700;color:#665474;margin-top:5px}
+.booking-form input{width:100%;min-height:46px;border:1px solid #e4dbea;border-radius:12px;padding:11px 13px;background:#fdfbff;color:#352b40;font:500 14px 'DM Sans',sans-serif;outline:none}
+.booking-form input:focus{border-color:#9878bc;box-shadow:0 0 0 3px #c7b2df44}
+.field-hint{font-size:12px;color:#91859a;line-height:1.45;margin:0}
+.slots-title{font-size:13px;font-weight:700;color:#59476b;margin-top:9px}
+.slots-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;min-height:38px}
+.slot-button{border:1px solid #d9c9e8;border-radius:12px;padding:12px 6px;background:#f7f2fb;color:#654b80;font:700 14px 'DM Sans',sans-serif}
+.slot-button.selected{background:#8b6ab3;color:#fff;border-color:#8b6ab3}
+.booking-message{white-space:pre-line;font-size:13px;line-height:1.55;color:#806e8e;margin:0}
+.booking-message.success{padding:13px;border-radius:14px;background:#f0eaf6;color:#60457b;font-weight:600}
