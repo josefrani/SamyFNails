@@ -261,3 +261,16 @@ footer .admin-link{color:#e3d5ed}
   max-width:min(78%,300px);max-height:116px;
   object-fit:contain;filter:drop-shadow(0 5px 12px #39244a44)
 }
+
+
+/* Acceso de administración discreto en el encabezado */
+.brand{position:relative}
+.settings-button{
+  position:absolute;top:9px;right:2px;width:42px;height:42px;
+  display:grid;place-items:center;border:1px solid #ffffff9c;
+  border-radius:50%;background:#ffffff20;color:#fff;
+  font:22px 'DM Sans',sans-serif;cursor:pointer;
+  box-shadow:0 4px 14px #39244a30;backdrop-filter:blur(5px)
+}
+.settings-button:active{transform:scale(.94)}
+#continue-button{margin-top:20px}
