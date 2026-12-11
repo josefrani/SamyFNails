@@ -253,7 +253,7 @@
         .filter((service) => selectedServices.has(service.id))
         .map((service) => service.name)
         .join(" + ");
-      setMessage(`¡Turno agendado! ¡Te espero! 💜\n${serviceLabel}\n${dateLabel} · ${selectedSlot}\nA nombre de ${name}.`, "success");
+      setMessage(`¡Turno confirmado! ¡Te espero! 💜\n${serviceLabel}\n${dateLabel} · ${selectedSlot}\nA nombre de ${name}.`, "success");
       selectedSlot = "";
       selectedServices.clear();
       renderServices();
