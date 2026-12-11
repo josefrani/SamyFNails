@@ -39,12 +39,16 @@
         <input id="client-name" type="text" maxlength="200" autocomplete="name" placeholder="Nombre y apellido">
         <label for="client-phone">Tu teléfono</label>
         <input id="client-phone" type="tel" maxlength="80" autocomplete="tel" placeholder="Tu número de WhatsApp">
-        <label for="booking-date">Día del turno</label>
-        <input id="booking-date" type="date">
-        <p class="field-hint">Elegí una fecha para consultar los horarios disponibles.</p>
-        <div id="slots-title" class="slots-title">Horarios disponibles</div>
-        <div id="slots-grid" class="slots-grid" aria-live="polite"><p class="field-hint">Seleccioná una fecha.</p></div>
-        <button id="book-button" class="primary-button" disabled>Confirmar turno</button>
+        <input id="booking-date" type="hidden">
+        <div class="week-navigation">
+          <button id="week-prev" type="button" aria-label="Semana anterior">‹</button>
+          <strong id="week-label">Semana actual</strong>
+          <button id="week-next" type="button" aria-label="Semana siguiente">›</button>
+        </div>
+        <div id="agenda" class="agenda" aria-live="polite"></div>
+        <p class="calendar-legend">🟢 Disponible · 🔴 Agotado · ⚪ Sin horarios</p>
+        <div id="slots-grid" class="hidden"></div>
+        <button id="book-button" class="primary-button hidden" disabled>Confirmar turno</button>
         <p id="booking-message" class="booking-message" role="status" aria-live="polite"></p>
       </div>
     </section>
