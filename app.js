@@ -38,7 +38,7 @@
     }
     const headers = {
       apikey: config.publishableKey,
-      Authorization: `Bearer ${config.publishableKey}`,
+      Authorization: `Bearer ${config.anonKey || config.publishableKey}`,
       ...(options.body ? { "Content-Type": "application/json" } : {})
     };
     const response = await fetch(`${config.url.replace(/\/$/, "")}${path}`, {
@@ -298,7 +298,7 @@
     const headers = {
       apikey: config.publishableKey,
       ...(useAuth ? { Authorization: `Bearer ${adminSession?.access_token || config.publishableKey}` } : {}),
-      ...(!useAuth ? { Authorization: `Bearer ${config.publishableKey}` } : {}),
+      ...(!useAuth ? { Authorization: `Bearer ${config.anonKey || config.publishableKey}` } : {}),
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(options.prefer ? { Prefer: options.prefer } : {})
     };
