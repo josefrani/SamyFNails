@@ -434,7 +434,7 @@
     const desired = new Map();
     for (const input of inputs) {
       const times = [...new Set(input.value.split(",").map((item) => item.trim()).filter(Boolean))];
-      if (times.some((time) => !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time))) {
+      if (times.some((time) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
         $("#admin-week-message").textContent = "Revisá el formato. Usá HH:MM y separá los horarios con comas.";
         return;
       }
