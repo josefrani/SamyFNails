@@ -80,6 +80,13 @@
           <h3>Servicios y duración</h3>
           <p class="field-hint">Podés ajustar cuánto dura cada servicio. El margen de 30 minutos se suma automáticamente una sola vez.</p>
           <div id="admin-services-editor"></div>
+          <div class="admin-new-service">
+            <label for="admin-new-service-name">Agregar servicio</label>
+            <input id="admin-new-service-name" type="text" maxlength="100" placeholder="Nombre del servicio">
+            <input id="admin-new-service-duration" type="number" min="15" max="480" step="15" value="60" aria-label="Duración en minutos">
+            <button id="admin-add-service" class="primary-button" type="button">Agregar servicio</button>
+            <p id="admin-services-message" class="booking-message" role="status"></p>
+          </div>
         </div>
         <div class="admin-section">
           <h3>Horarios de atención</h3>
