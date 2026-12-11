@@ -150,46 +150,49 @@
     }));
   }
 
-  async function loadSlots() {
-    selectedSlot = "";
-    bookingButton.disabled = true;
-    const date = dateInput.value;
-    const target = $("#slots-grid");
-    target.replaceChildren();
-    if (!date || !selectedServices.size) {
-      target.textContent = "Elegí servicios y una fecha.";
-      return;
-    }
-
-    target.textContent = "Consultando disponibilidad…";
-    try {
-      const rows = await api("/rest/v1/rpc/samy_available_slots", {
-        method: "POST",
-        body: { p_date: date, p_duration_minutes: selectedDuration() }
-      });
-      availableSlots = (rows || []).map((row) => String(row.slot_time || row).slice(0, 5));
-      target.replaceChildren();
-
-      if (!availableSlots.length) {
-        target.textContent = "No hay horarios disponibles para esa fecha. Probá otro día.";
-        return;
-      }
-
-      for (const time of availableSlots) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "slot-button";
-        button.textContent = time;
-        button.addEventListener("click", () => {
-          selectedSlot = time;
-          target.querySelectorAll(".slot-button").forEach((item) => item.classList.toggle("selected", item === button));
-          bookingButton.disabled = false;
-          setMessage("");
+  let weekOffset = 0;
+  let bookingInProgress = false;
+  function weekMonday(offset) {
+    const d = new Date(); const day = d.getDay();
+    d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day) + offset * 7);
+    d.setHours(12,0,0,0); return d;
+  }
+  async function loadWeek() {
+    selectedSlot = ""; bookingButton.disabled = true;
+    const agenda = $("#agenda"); agenda.replaceChildren();
+    agenda.textContent = "Consultando horarios…";
+    const monday = weekMonday(weekOffset);
+    const dates = Array.from({length:6}, (_,i) => { const d=new Date(monday); d.setDate(d.getDate()+i); return d; });
+    $("#week-label").textContent = dates[0].toLocaleDateString("es-AR",{day:"2-digit",month:"short"})+" – "+dates[5].toLocaleDateString("es-AR",{day:"2-digit",month:"short",year:"numeric"});
+    const names = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+    agenda.replaceChildren();
+    for (let i=0;i<6;i++) {
+      const date=localDateString(dates[i]);
+      const card=document.createElement("section"); card.className="daycard";
+      const head=document.createElement("div"); head.className="dayhead";
+      const name=document.createElement("strong"); name.className="dayname"; name.textContent=names[i];
+      const dateText=document.createElement("span"); dateText.className="daydate"; dateText.textContent=dates[i].toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit"});
+      head.append(name,dateText);
+      const times=document.createElement("div"); times.className="times";
+      card.append(head,times); agenda.append(card);
+      if (date < localDateString()) { card.classList.add("dayempty"); times.textContent="Fecha pasada"; continue; }
+      try {
+        const configured=await api("/rest/v1/availability_slots?select=slot_time&slot_date=eq."+date+"&active=eq.true&order=slot_time.asc");
+        if (!configured || !configured.length) { card.classList.add("dayempty"); times.textContent="Sin horarios"; continue; }
+        const rows=await api("/rest/v1/rpc/samy_available_slots",{method:"POST",body:{p_date:date,p_duration_minutes:selectedDuration()}});
+        const slots=(rows||[]).map(row=>String(row.slot_time||row).slice(0,5));
+        if (!slots.length) { card.classList.add("daybusy"); times.textContent="Turnos agotados"; continue; }
+        slots.forEach(time=>{
+          const button=document.createElement("button"); button.type="button"; button.className="slot"; button.textContent=time;
+          button.addEventListener("click",()=>{
+            if(bookingInProgress)return;
+            selectedSlot=time; dateInput.value=date;
+            agenda.querySelectorAll(".slot").forEach(el=>el.classList.remove("selected"));
+            button.classList.add("selected"); bookingButton.click();
+          });
+          times.append(button);
         });
-        target.append(button);
-      }
-    } catch (error) {
-      target.textContent = error.message;
+      } catch(error) { card.classList.add("dayempty"); times.textContent="No se pudo consultar"; }
     }
   }
 
@@ -203,10 +206,11 @@
     $("#calendar-screen").classList.remove("hidden");
     dateInput.min = localDateString();
     dateInput.value = "";
-    $("#slots-grid").textContent = "Elegí una fecha para consultar los horarios.";
     selectedSlot = "";
     bookingButton.disabled = true;
     setMessage("");
+    weekOffset = 0;
+    loadWeek();
   });
 
   $("#back-button").addEventListener("click", () => {
@@ -215,11 +219,13 @@
     setMessage("");
   });
 
-  dateInput.addEventListener("change", loadSlots);
+  $("#week-prev").addEventListener("click", () => { weekOffset--; loadWeek(); });
+  $("#week-next").addEventListener("click", () => { weekOffset++; loadWeek(); });
   $("#client-name").addEventListener("change", saveCustomer);
   $("#client-phone").addEventListener("change", saveCustomer);
 
   bookingButton.addEventListener("click", async () => {
+    if (bookingInProgress) return;
     const name = $("#client-name").value.trim();
     const phone = $("#client-phone").value.trim();
     const date = dateInput.value;
@@ -228,6 +234,7 @@
       return;
     }
 
+    bookingInProgress = true;
     bookingButton.disabled = true;
     saveCustomer();
     setMessage("Confirmando tu turno…");
@@ -260,6 +267,7 @@
       setMessage(error.message || "No pudimos confirmar el turno. Elegí otro horario e intentá nuevamente.");
       await loadSlots();
     } finally {
+      bookingInProgress = false;
       bookingButton.disabled = !selectedSlot;
     }
   });
