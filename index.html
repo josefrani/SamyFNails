@@ -34,10 +34,18 @@
         <h2>Elegí tu horario</h2>
         <p id="selected-summary">Tus servicios seleccionados</p>
       </div>
-      <div class="calendar-placeholder">
-        <div class="calendar-icon">♡</div>
-        <h3>Estamos preparando la agenda</h3>
-        <p>En cuanto conectemos los horarios reales del salón, vas a poder elegir tu turno desde acá.</p>
+      <div class="booking-form">
+        <label for="client-name">Tu nombre</label>
+        <input id="client-name" type="text" maxlength="200" autocomplete="name" placeholder="Nombre y apellido">
+        <label for="client-phone">Tu teléfono</label>
+        <input id="client-phone" type="tel" maxlength="80" autocomplete="tel" placeholder="Tu número de WhatsApp">
+        <label for="booking-date">Día del turno</label>
+        <input id="booking-date" type="date">
+        <p class="field-hint">Elegí una fecha para consultar los horarios disponibles.</p>
+        <div id="slots-title" class="slots-title">Horarios disponibles</div>
+        <div id="slots-grid" class="slots-grid" aria-live="polite"><p class="field-hint">Seleccioná una fecha.</p></div>
+        <button id="book-button" class="primary-button" disabled>Confirmar turno</button>
+        <p id="booking-message" class="booking-message" role="status" aria-live="polite"></p>
       </div>
     </section>
 
