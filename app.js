@@ -483,7 +483,7 @@
   }
 
   async function loadAdminServices() {
-    const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active&order=name.asc");
+    const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active,image_path,image_url&order=name.asc");
     const target = $("#admin-services-editor");
     target.replaceChildren();
     (rows || []).forEach((service) => {
@@ -531,7 +531,32 @@
           save.disabled = false;
         }
       });
-      row.append(name, duration, activeLabel, save);
+      const photo = document.createElement("input");
+      photo.type = "file";
+      photo.accept = "image/jpeg,image/png,image/webp";
+      photo.className = "admin-service-photo-file";
+      photo.setAttribute("aria-label", "Foto del servicio");
+      const upload = document.createElement("button");
+      upload.type = "button";
+      upload.textContent = service.image_url ? "Cambiar foto" : "Subir foto";
+      upload.addEventListener("click", async () => {
+        const file = photo.files && photo.files[0];
+        if (!file) { alert("Elegí una foto primero."); return; }
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) { alert("Usá JPG, PNG o WEBP de hasta 5 MB."); return; }
+        upload.disabled = true;
+        try {
+          const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+          const path = "service-" + service.id + "-" + Date.now() + "." + ext;
+          const response = await fetch(config.url + "/storage/v1/object/samy-service-images/" + path, { method: "POST", headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type }, body: file });
+          if (!response.ok) throw new Error(await response.text() || "No se pudo subir la foto.");
+          const url = config.url + "/storage/v1/object/public/samy-service-images/" + path;
+          await adminApi("/rest/v1/services?id=eq." + encodeURIComponent(service.id), { method: "PATCH", body: { image_url: url, image_path: path } });
+          if (service.image_path) fetch(config.url + "/storage/v1/object/samy-service-images", { method: "DELETE", headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: [service.image_path] }) }).catch(() => {});
+          await Promise.all([loadAdminServices(), loadServices()]);
+        } catch (error) { alert(error.message || "No se pudo guardar la foto."); }
+        finally { upload.disabled = false; }
+      });
+      row.append(name, duration, activeLabel, save, photo, upload);
       target.append(row);
     });
   }
