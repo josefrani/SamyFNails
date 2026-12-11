@@ -264,6 +264,282 @@
     }
   });
 
+
+  const ADMIN_SESSION_KEY = "samyFNailsAdminSession";
+  let adminSession = null;
+  let adminWeekRows = [];
+
+  try {
+    adminSession = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || "null");
+  } catch {
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+  }
+
+  async function adminApi(path, options = {}, useAuth = true) {
+    const headers = {
+      apikey: config.publishableKey,
+      ...(useAuth ? { Authorization: `Bearer ${adminSession?.access_token || config.publishableKey}` } : {}),
+      ...(!useAuth ? { Authorization: `Bearer ${config.publishableKey}` } : {}),
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.prefer ? { Prefer: options.prefer } : {})
+    };
+    const response = await fetch(`${config.url.replace(/\/$/, "")}${path}`, {
+      method: options.method || "GET",
+      headers,
+      ...(options.body ? { body: JSON.stringify(options.body) } : {})
+    });
+    const text = await response.text();
+    let payload = null;
+    if (text) {
+      try { payload = JSON.parse(text); } catch { payload = text; }
+    }
+    if (!response.ok) throw new Error(payload?.message || payload?.msg || "No se pudo completar la operación.");
+    return payload;
+  }
+
+  function adminMessage(text, kind = "") {
+    const target = $("#admin-login-message");
+    target.textContent = text;
+    target.className = `booking-message ${kind}`.trim();
+  }
+
+  function adminDate(date) {
+    return localDateString(date);
+  }
+
+  function mondayOf(value) {
+    const date = new Date(`${value}T12:00:00`);
+    const day = date.getDay();
+    date.setDate(date.getDate() + (day === 0 ? -6 : 1 - day));
+    return date;
+  }
+
+  function escapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  async function verifyAdmin() {
+    const userId = adminSession?.user?.id;
+    if (!adminSession?.access_token || !userId) return false;
+    const rows = await adminApi(`/rest/v1/admin_users?select=user_id&user_id=eq.${encodeURIComponent(userId)}&limit=1`);
+    return Boolean(rows?.length);
+  }
+
+  async function openAdminPanel() {
+    $("#admin-panel").classList.remove("hidden");
+    adminMessage("");
+    if (await verifyAdmin()) {
+      $("#admin-login").classList.add("hidden");
+      $("#admin-content").classList.remove("hidden");
+      await loadAdminData();
+    } else {
+      $("#admin-login").classList.remove("hidden");
+      $("#admin-content").classList.add("hidden");
+    }
+  }
+
+  async function adminLogin() {
+    const email = $("#admin-email").value.trim();
+    const password = $("#admin-password").value;
+    if (!email || !password) {
+      adminMessage("Ingresá correo y contraseña.");
+      return;
+    }
+    try {
+      const payload = await adminApi("/auth/v1/token?grant_type=password", {
+        method: "POST",
+        body: { email, password }
+      }, false);
+      adminSession = payload;
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(payload));
+      if (!await verifyAdmin()) {
+        adminSession = null;
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+        adminMessage("Esta cuenta no tiene permisos de administración.");
+        return;
+      }
+      $("#admin-login").classList.add("hidden");
+      $("#admin-content").classList.remove("hidden");
+      adminMessage("");
+      await loadAdminData();
+    } catch (error) {
+      adminMessage(error.message || "No se pudo iniciar sesión.");
+    }
+  }
+
+  async function recoverAdminPassword() {
+    const email = $("#admin-email").value.trim();
+    if (!email) {
+      adminMessage("Ingresá tu correo para recibir el enlace de recuperación.");
+      return;
+    }
+    try {
+      await adminApi("/auth/v1/recover", { method: "POST", body: { email } }, false);
+      adminMessage("Si el correo está registrado, recibirás un enlace para recuperar la contraseña.", "success");
+    } catch (error) {
+      adminMessage(error.message || "No se pudo enviar el enlace.");
+    }
+  }
+
+  function logoutAdmin() {
+    adminSession = null;
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+    $("#admin-content").classList.add("hidden");
+    $("#admin-login").classList.remove("hidden");
+    $("#admin-password").value = "";
+    adminMessage("Sesión cerrada.");
+  }
+
+  async function loadAdminData() {
+    const value = $("#admin-week").value || localDateString();
+    $("#admin-week").value = value;
+    await loadAdminWeek();
+    await loadAdminBookings();
+  }
+
+  async function loadAdminWeek() {
+    const monday = mondayOf($("#admin-week").value || localDateString());
+    const dates = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(monday);
+      date.setDate(date.getDate() + index);
+      return adminDate(date);
+    });
+    const start = dates[0];
+    const end = dates[5];
+    adminWeekRows = await adminApi(`/rest/v1/availability_slots?select=id,slot_date,slot_time,active&slot_date=gte.${start}&slot_date=lte.${end}&order=slot_date.asc,slot_time.asc`);
+    const names = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const editor = $("#admin-week-editor");
+    editor.replaceChildren();
+    dates.forEach((date, index) => {
+      const dayRows = adminWeekRows.filter((row) => String(row.slot_date).slice(0, 10) === date && row.active);
+      const times = dayRows.map((row) => String(row.slot_time).slice(0, 5));
+      const wrap = document.createElement("div");
+      wrap.className = "admin-day";
+      const label = document.createElement("label");
+      label.textContent = `${names[index]} · ${new Date(`${date}T12:00:00`).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })}`;
+      const input = document.createElement("input");
+      input.className = "admin-day-times";
+      input.dataset.date = date;
+      input.value = times.join(", ");
+      input.placeholder = "09:00, 10:00, 14:00";
+      wrap.append(label, input);
+      editor.append(wrap);
+    });
+  }
+
+  async function saveAdminWeek() {
+    const inputs = [...document.querySelectorAll(".admin-day-times")];
+    const desired = new Map();
+    for (const input of inputs) {
+      const times = [...new Set(input.value.split(",").map((item) => item.trim()).filter(Boolean))];
+      if (times.some((time) => !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time))) {
+        $("#admin-week-message").textContent = "Revisá el formato. Usá HH:MM y separá los horarios con comas.";
+        return;
+      }
+      desired.set(input.dataset.date, times);
+    }
+
+    const message = $("#admin-week-message");
+    message.textContent = "Guardando horarios…";
+    try {
+      for (const row of adminWeekRows) {
+        const date = String(row.slot_date).slice(0, 10);
+        const time = String(row.slot_time).slice(0, 5);
+        const shouldBeActive = desired.get(date)?.includes(time) || false;
+        if (Boolean(row.active) !== shouldBeActive) {
+          await adminApi(`/rest/v1/availability_slots?id=eq.${encodeURIComponent(row.id)}`, {
+            method: "PATCH", body: { active: shouldBeActive }
+          });
+        }
+      }
+
+      for (const [date, times] of desired) {
+        for (const time of times) {
+          const exists = adminWeekRows.some((row) =>
+            String(row.slot_date).slice(0, 10) === date && String(row.slot_time).slice(0, 5) === time
+          );
+          if (!exists) {
+            await adminApi("/rest/v1/availability_slots", {
+              method: "POST", body: { slot_date: date, slot_time: time, active: true }
+            });
+          }
+        }
+      }
+      await loadAdminWeek();
+      message.textContent = "Horarios guardados. Ya se pueden consultar desde la reserva.";
+      message.className = "booking-message success";
+    } catch (error) {
+      message.textContent = error.message || "No se pudieron guardar los horarios.";
+    }
+  }
+
+  async function loadAdminBookings() {
+    const target = $("#admin-bookings");
+    target.textContent = "Cargando turnos…";
+    try {
+      const bookings = await adminApi("/rest/v1/bookings?select=id,client_name,client_phone,booking_date,start_time,duration_minutes,status&order=booking_date.desc,start_time.asc&limit=100");
+      target.replaceChildren();
+      if (!bookings?.length) {
+        target.textContent = "Todavía no hay turnos.";
+        return;
+      }
+      bookings.forEach((booking) => {
+        const card = document.createElement("div");
+        card.className = "admin-booking";
+        const date = String(booking.booking_date).slice(0, 10);
+        const time = String(booking.start_time).slice(0, 5);
+        const heading = document.createElement("strong");
+        heading.textContent = `${booking.client_name} · ${date} · ${time}`;
+        const detail = document.createElement("p");
+        detail.textContent = `${booking.client_phone} · ${booking.status} · ${booking.duration_minutes} min`;
+        card.append(heading, detail);
+        if (booking.status !== "cancelado") {
+          const actions = document.createElement("div");
+          actions.className = "admin-booking-actions";
+          if (booking.status !== "confirmado") {
+            const confirm = document.createElement("button");
+            confirm.type = "button";
+            confirm.textContent = "Confirmar";
+            confirm.addEventListener("click", () => updateBookingStatus(booking.id, "confirmado"));
+            actions.append(confirm);
+          }
+          const cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.textContent = "Cancelar";
+          cancel.addEventListener("click", () => updateBookingStatus(booking.id, "cancelado"));
+          actions.append(cancel);
+          card.append(actions);
+        }
+        target.append(card);
+      });
+    } catch (error) {
+      target.textContent = error.message || "No se pudieron cargar los turnos.";
+    }
+  }
+
+  async function updateBookingStatus(id, status) {
+    try {
+      await adminApi(`/rest/v1/bookings?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH", body: { status }
+      });
+      await loadAdminBookings();
+    } catch (error) {
+      alert(error.message || "No se pudo actualizar el turno.");
+    }
+  }
+
+  $("#admin-open").addEventListener("click", () => openAdminPanel().catch((error) => adminMessage(error.message)));
+  $("#admin-close").addEventListener("click", () => $("#admin-panel").classList.add("hidden"));
+  $("#admin-login-button").addEventListener("click", adminLogin);
+  $("#admin-reset").addEventListener("click", recoverAdminPassword);
+  $("#admin-logout").addEventListener("click", logoutAdmin);
+  $("#admin-week").addEventListener("change", () => loadAdminWeek().catch((error) => {
+    $("#admin-week-message").textContent = error.message;
+  }));
+  $("#admin-save-week").addEventListener("click", saveAdminWeek);
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   }
