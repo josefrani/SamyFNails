@@ -483,39 +483,79 @@
     (rows || []).forEach((service) => {
       const row = document.createElement("div");
       row.className = "admin-service-row";
-      const label = document.createElement("label");
-      label.textContent = service.name;
-      const input = document.createElement("input");
-      input.type = "number";
-      input.min = "15";
-      input.step = "15";
-      input.value = String(service.duration_minutes);
-      input.setAttribute("aria-label", `Duración de ${service.name} en minutos`);
+      const name = document.createElement("input");
+      name.type = "text";
+      name.maxLength = 100;
+      name.value = service.name;
+      name.setAttribute("aria-label", "Nombre del servicio");
+      const duration = document.createElement("input");
+      duration.type = "number";
+      duration.min = "15";
+      duration.max = "480";
+      duration.step = "15";
+      duration.value = String(service.duration_minutes);
+      duration.setAttribute("aria-label", "Duración en minutos");
+      const activeLabel = document.createElement("label");
+      activeLabel.className = "admin-service-active";
+      const active = document.createElement("input");
+      active.type = "checkbox";
+      active.checked = Boolean(service.active);
+      activeLabel.append(active, document.createTextNode("Activo"));
       const save = document.createElement("button");
       save.type = "button";
       save.textContent = "Guardar";
       save.addEventListener("click", async () => {
-        const minutes = Number(input.value);
-        if (!Number.isInteger(minutes) || minutes < 15 || minutes > 480) {
-          alert("La duración debe estar entre 15 y 480 minutos.");
+        const serviceName = name.value.trim();
+        const minutes = Number(duration.value);
+        if (!serviceName || !Number.isInteger(minutes) || minutes < 15 || minutes > 480) {
+          alert("Ingresá un nombre y una duración entre 15 y 480 minutos.");
           return;
         }
         save.disabled = true;
         try {
           await adminApi(`/rest/v1/services?id=eq.${encodeURIComponent(service.id)}`, {
-            method: "PATCH", body: { duration_minutes: minutes }
+            method: "PATCH", body: { name: serviceName, duration_minutes: minutes, active: active.checked }
           });
           save.textContent = "Guardado";
-          setTimeout(() => { save.textContent = "Guardar"; }, 1600);
+          await loadServices();
+          setTimeout(() => { save.textContent = "Guardar"; }, 1400);
         } catch (error) {
-          alert(error.message || "No se pudo guardar la duración.");
+          alert(error.message || "No se pudo guardar el servicio.");
         } finally {
           save.disabled = false;
         }
       });
-      row.append(label, input, save);
+      row.append(name, duration, activeLabel, save);
       target.append(row);
     });
+  }
+
+  async function createAdminService() {
+    const name = $("#admin-new-service-name").value.trim();
+    const duration = Number($("#admin-new-service-duration").value);
+    const message = $("#admin-services-message");
+    if (!name || !Number.isInteger(duration) || duration < 15 || duration > 480) {
+      message.textContent = "Ingresá un nombre y una duración entre 15 y 480 minutos.";
+      return;
+    }
+    const button = $("#admin-add-service");
+    button.disabled = true;
+    message.textContent = "Agregando servicio…";
+    try {
+      await adminApi("/rest/v1/services", {
+        method: "POST",
+        body: { name, duration_minutes: duration, active: true }
+      });
+      $("#admin-new-service-name").value = "";
+      $("#admin-new-service-duration").value = "60";
+      await Promise.all([loadAdminServices(), loadServices()]);
+      message.textContent = "Servicio agregado y visible para las clientas.";
+      message.className = "booking-message success";
+    } catch (error) {
+      message.textContent = error.message || "No se pudo agregar el servicio.";
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function loadAdminWeek() {
@@ -616,7 +656,7 @@
     const target = $("#admin-bookings");
     target.replaceChildren();
     const upcoming = bookings.filter(booking =>
-      !bookingHasPassed(booking) && booking.status !== "cancelado"
+      !bookingHasPassed(booking) && ["pendiente", "confirmado"].includes(booking.status)
     ).sort((a,b) =>
       String(a.booking_date).localeCompare(String(b.booking_date)) ||
       String(a.start_time).localeCompare(String(b.start_time))
@@ -735,6 +775,7 @@
     $("#admin-week-message").textContent = error.message;
   }));
   $("#admin-save-week").addEventListener("click", saveAdminWeek);
+  $("#admin-add-service").addEventListener("click", createAdminService);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
 
