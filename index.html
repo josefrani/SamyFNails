@@ -91,8 +91,15 @@
           <p id="admin-week-message" class="booking-message" role="status"></p>
         </div>
         <div class="admin-section">
-          <h3>Últimos turnos</h3>
+          <h3>Próximos turnos</h3>
+          <p class="field-hint">Acá solo aparecen los turnos pendientes o confirmados que todavía no pasaron.</p>
           <div id="admin-bookings"><p class="field-hint">Cargando turnos…</p></div>
+        </div>
+        <div class="admin-section">
+          <h3>Historial de clientas</h3>
+          <p class="field-hint">Cada clienta queda agrupada por su teléfono, con sus turnos anteriores y cancelados.</p>
+          <input id="admin-history-search" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar clienta">
+          <div id="admin-client-history"><p class="field-hint">Cargando historial…</p></div>
         </div>
         <button id="admin-logout" class="admin-link" type="button">Cerrar sesión</button>
       </div>
