@@ -1,0 +1,10 @@
+{
+  "name": "Samy F. Nails",
+  "short_name": "SamyFNails",
+  "description": "Reservá tu turno en Samy F. Nails",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f5fb",
+  "theme_color": "#8d70bd",
+  "lang": "es-AR"
+}
