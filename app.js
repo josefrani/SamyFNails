@@ -4,6 +4,8 @@
   const config = window.SAMY_SUPABASE_CONFIG;
   const CUSTOMER_KEY = "samyFNailsCustomerV1";
   const PROMO_SETTING_ID = "promo_banner";
+  const LOGO_SETTING_ID = "salon_logo";
+  const DEFAULT_LOGO_URL = "https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png";
 
   let services = [];
   let parallelPairs = new Set();
@@ -80,6 +82,7 @@
     $("#connection-note").textContent = "Servicios del salón actualizados.";
     renderServices();
     loadPromotion().catch(() => {});
+    loadSalonLogo().catch(() => {});
   }
 
   function isParallel(a, b) {
@@ -447,6 +450,67 @@
   }
 
 
+
+  async function loadSalonLogo() {
+    const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(LOGO_SETTING_ID));
+    const url = rows?.[0]?.value?.url || DEFAULT_LOGO_URL;
+    const logo = $("#salon-logo");
+    logo.src = url;
+    logo.style.display = "block";
+  }
+
+  async function uploadSalonLogo() {
+    const input = $("#admin-logo-file");
+    const file = input.files?.[0];
+    const message = $("#admin-logo-message");
+    if (!file) { message.textContent = "Elegí primero el archivo del logo."; return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      message.textContent = "Usá JPG, PNG o WEBP de hasta 5 MB."; return;
+    }
+    const button = $("#admin-logo-upload");
+    button.disabled = true; message.textContent = "Subiendo logo…";
+    try {
+      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = "logo-" + Date.now() + "." + extension;
+      const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+        method: "POST",
+        headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
+        body: file
+      });
+      if (!response.ok) throw new Error(await response.text() || "No se pudo subir el logo.");
+      const publicUrl = config.url.replace(/\\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path;
+      await adminApi("/rest/v1/settings?on_conflict=id", {
+        method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+        body: { id: LOGO_SETTING_ID, value: { url: publicUrl, path } }
+      });
+      await loadSalonLogo();
+      message.textContent = "Logo actualizado en la página.";
+      input.value = "";
+    } catch (error) { message.textContent = error.message || "No se pudo cambiar el logo."; }
+    finally { button.disabled = false; }
+  }
+
+  async function resetSalonLogo() {
+    const message = $("#admin-logo-message");
+    const button = $("#admin-logo-remove");
+    button.disabled = true; message.textContent = "Restaurando logo original…";
+    try {
+      const rows = await adminApi("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(LOGO_SETTING_ID));
+      const path = rows?.[0]?.value?.path;
+      if (path) {
+        const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+          method: "DELETE",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ prefixes: [path] })
+        });
+        if (!response.ok) throw new Error(await response.text() || "No se pudo borrar el logo anterior.");
+      }
+      await adminApi("/rest/v1/settings?id=eq." + encodeURIComponent(LOGO_SETTING_ID), { method: "DELETE" });
+      await loadSalonLogo();
+      message.textContent = "Se restauró el logo original.";
+    } catch (error) { message.textContent = error.message || "No se pudo restaurar el logo."; }
+    finally { button.disabled = false; }
+  }
 
   async function loadPromotion() {
     const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(PROMO_SETTING_ID));
@@ -846,6 +910,8 @@
   $("#admin-save-week").addEventListener("click", saveAdminWeek);
   $("#admin-add-service").addEventListener("click", createAdminService);
   $("#admin-push-enable").addEventListener("click", enableAdminPush);
+  $("#admin-logo-upload").addEventListener("click", uploadSalonLogo);
+  $("#admin-logo-remove").addEventListener("click", resetSalonLogo);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
 
