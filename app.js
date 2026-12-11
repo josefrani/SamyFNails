@@ -1,9 +1,9 @@
 const fallbackServices = [
   { id: "semi-manos", name: "Semipermanente manos" },
   { id: "semi-pies", name: "Semipermanente pies" },
-  { id: "soft-gel", name: "Soft gel" },
+  { id: "soft-gel", name: "Soft Gel" },
   { id: "capping", name: "Capping" },
-  { id: "tradicional", name: "Esmaltado tradicional" }
+  { id: "tradicional", name: "Esmaltado Tradicional" }
 ];
 
 let services = [...fallbackServices];
@@ -23,7 +23,7 @@ async function loadServices() {
 
   try {
     const response = await fetch(
-      `${config.url}/rest/v1/services?select=id,name,duration_minutes&active=eq.true&order=name.asc`,
+      `${config.url}/rest/v1/services?select=id,name,duration_minutes&active=eq.true&name=in.(Capping,Semipermanente%20manos,Semipermanente%20pies,Soft%20Gel,Esmaltado%20Tradicional)&order=name.asc`,
       {
         headers: {
           apikey: config.publishableKey,
