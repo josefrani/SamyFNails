@@ -61,14 +61,15 @@
 
   async function loadServices() {
     const [rows, pairs] = await Promise.all([
-      api("/rest/v1/services?select=id,name,duration_minutes&active=eq.true&order=name.asc"),
+      api("/rest/v1/services?select=id,name,duration_minutes,image_url&active=eq.true&order=name.asc"),
       api("/rest/v1/service_parallel?select=service_id,parallel_service_id")
     ]);
 
     services = (rows || []).map((row) => ({
       id: String(row.id),
       name: String(row.name),
-      duration: Number(row.duration_minutes) || 60
+      duration: Number(row.duration_minutes) || 60,
+      imageUrl: row.image_url || ""
     }));
     parallelPairs = new Set((pairs || []).map((pair) => pairKey(pair.service_id, pair.parallel_service_id)));
 
@@ -109,6 +110,11 @@
       const name = document.createElement("span");
       name.className = "service-name";
       name.textContent = service.name;
+      if (service.imageUrl) {
+        card.style.backgroundImage = 'linear-gradient(180deg, #30233b00 25%, #30233b99 100%), url("' + service.imageUrl + '")';
+        card.style.backgroundSize = "cover";
+        card.style.backgroundPosition = "center";
+      }
       const check = document.createElement("span");
       check.className = "service-check";
       check.textContent = "✓";
