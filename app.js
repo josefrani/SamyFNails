@@ -3,13 +3,7 @@
 
   const config = window.SAMY_SUPABASE_CONFIG;
   const CUSTOMER_KEY = "samyFNailsCustomerV1";
-  const SERVICE_NAMES = [
-    "Capping",
-    "Semipermanente manos",
-    "Semipermanente pies",
-    "Soft Gel",
-    "Esmaltado Tradicional"
-  ];
+  const PROMO_SETTING_ID = "promo_banner";
 
   let services = [];
   let parallelPairs = new Set();
@@ -84,6 +78,7 @@
     }
     $("#connection-note").textContent = "Servicios del salón actualizados.";
     renderServices();
+    loadPromotion().catch(() => {});
   }
 
   function isParallel(a, b) {
@@ -265,7 +260,7 @@
       continueButton.disabled = true;
     } catch (error) {
       setMessage(error.message || "No pudimos confirmar el turno. Elegí otro horario e intentá nuevamente.");
-      await loadSlots();
+      await loadWeek();
     } finally {
       bookingInProgress = false;
       bookingButton.disabled = !selectedSlot;
@@ -404,8 +399,82 @@
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
     await Promise.all([loadAdminServices(), loadAdminWeek(), loadAdminBookings()]);
+    loadPromotion().catch(() => {});
   }
 
+
+
+  async function loadPromotion() {
+    const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(PROMO_SETTING_ID));
+    const url = rows?.[0]?.value?.url;
+    const banner = $("#promo-banner");
+    if (url) {
+      $("#promo-image").src = url;
+      banner.classList.remove("hidden");
+    } else {
+      $("#promo-image").removeAttribute("src");
+      banner.classList.add("hidden");
+    }
+  }
+
+  async function uploadPromotion() {
+    const input = $("#admin-promo-file");
+    const file = input.files?.[0];
+    const message = $("#admin-promo-message");
+    if (!file) { message.textContent = "Elegí primero una imagen."; return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      message.textContent = "Usá JPG, PNG o WEBP de hasta 5 MB."; return;
+    }
+    const button = $("#admin-promo-upload");
+    button.disabled = true; message.textContent = "Subiendo imagen…";
+    try {
+      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = "promo-" + Date.now() + "." + extension;
+      const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+        method: "POST",
+        headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
+        body: file
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(detail || "No se pudo subir la imagen.");
+      }
+      const publicUrl = config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path;
+      await adminApi("/rest/v1/settings?on_conflict=id", {
+        method: "POST",
+        prefer: "resolution=merge-duplicates,return=minimal",
+        body: { id: PROMO_SETTING_ID, value: { url: publicUrl, path } }
+      });
+      await loadPromotion();
+      message.textContent = "Promoción publicada en la página.";
+      input.value = "";
+    } catch (error) {
+      message.textContent = error.message || "No se pudo publicar la promoción.";
+    } finally { button.disabled = false; }
+  }
+
+  async function removePromotion() {
+    const message = $("#admin-promo-message");
+    const button = $("#admin-promo-remove");
+    button.disabled = true; message.textContent = "Quitando promoción…";
+    try {
+      const rows = await adminApi("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(PROMO_SETTING_ID));
+      const path = rows?.[0]?.value?.path;
+      if (path) {
+        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
+          method: "DELETE",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ prefixes: [path] })
+        });
+        if (!response.ok) throw new Error(await response.text() || "No se pudo borrar la imagen.");
+      }
+      await adminApi("/rest/v1/settings?id=eq." + encodeURIComponent(PROMO_SETTING_ID), { method: "DELETE" });
+      await loadPromotion();
+      message.textContent = "Promoción quitada.";
+    } catch (error) {
+      message.textContent = error.message || "No se pudo quitar la promoción.";
+    } finally { button.disabled = false; }
+  }
 
   async function loadAdminServices() {
     const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active&order=name.asc");
@@ -589,6 +658,8 @@
     $("#admin-week-message").textContent = error.message;
   }));
   $("#admin-save-week").addEventListener("click", saveAdminWeek);
+  $("#admin-promo-upload").addEventListener("click", uploadPromotion);
+  $("#admin-promo-remove").addEventListener("click", removePromotion);
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
