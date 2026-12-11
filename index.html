@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8d70bd">
+  <meta name="description" content="Reservá tu turno en Samy F. Nails.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Samy F. Nails</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="brand">
+      <div class="brand-mark">SF</div>
+      <div><p class="eyebrow">SALÓN DE UÑAS</p><h1>Samy F. Nails</h1></div>
+    </header>
+
+    <section id="services-screen" class="screen">
+      <div class="intro">
+        <p class="eyebrow">TU MOMENTO, TU ESTILO</p>
+        <h2>Elegí tus servicios</h2>
+        <p>Seleccioná uno o varios servicios para comenzar.</p>
+      </div>
+      <div id="services-grid" class="services-grid" aria-live="polite"></div>
+      <button id="continue-button" class="primary-button" disabled>Continuar</button>
+    </section>
+
+    <section id="calendar-screen" class="screen hidden">
+      <button id="back-button" class="back-button">← Volver a servicios</button>
+      <div class="intro">
+        <p class="eyebrow">UN PASO MÁS</p>
+        <h2>Elegí tu horario</h2>
+        <p id="selected-summary">Tus servicios seleccionados</p>
+      </div>
+      <div class="calendar-placeholder">
+        <div class="calendar-icon">♡</div>
+        <h3>Estamos preparando la agenda</h3>
+        <p>En cuanto conectemos los horarios reales del salón, vas a poder elegir tu turno desde acá.</p>
+      </div>
+    </section>
+
+    <footer>Hecho con cariño <span>♥</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
