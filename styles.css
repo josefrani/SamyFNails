@@ -450,3 +450,15 @@ footer .admin-link{color:#e3d5ed}
 
 .history-archive-button{margin-top:10px;border:1px solid #e5d9ed;border-radius:9px;background:#f8f4fb;color:#795b91;padding:7px 10px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
 .history-archive-button:disabled{opacity:.55}
+
+
+/* Acceso directo al chat de Samy */
+.whatsapp-contact{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  margin:13px auto 0;padding:9px 15px;border:1px solid #ffffff70;
+  border-radius:999px;background:#25d366;color:#fff;
+  font:700 12px 'DM Sans',sans-serif;text-decoration:none;
+  box-shadow:0 5px 14px #39244a35;
+}
+.whatsapp-contact svg{width:20px;height:20px;flex:0 0 20px}
+.whatsapp-contact:active{transform:scale(.97)}
