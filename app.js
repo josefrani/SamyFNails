@@ -192,7 +192,9 @@
             if(bookingInProgress)return;
             selectedSlot=time; dateInput.value=date;
             agenda.querySelectorAll(".slot").forEach(el=>el.classList.remove("selected"));
-            button.classList.add("selected"); bookingButton.click();
+            button.classList.add("selected");
+            bookingButton.disabled = false;
+            bookingButton.click();
           });
           times.append(button);
         });
