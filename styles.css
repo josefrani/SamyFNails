@@ -85,3 +85,5 @@ footer span{color:#b58bb7}
 .dayempty .dayname,.dayempty .daydate,.dayempty .times{color:#a69eaa}
 .calendar-legend{text-align:center;color:#92869a;font-size:11px;margin:8px 0 0}
 @media(max-width:350px){.agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.promo-banner{margin:22px 0 4px;overflow:hidden;border-radius:18px;box-shadow:0 8px 22px #6d52751a;background:#eee6f5}.promo-banner img{display:block;width:100%;height:auto;max-height:280px;object-fit:cover}
