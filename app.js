@@ -1,4 +1,4 @@
-const services = [
+const fallbackServices = [
   { id: "semi-manos", name: "Semipermanente manos" },
   { id: "semi-pies", name: "Semipermanente pies" },
   { id: "soft-gel", name: "Soft gel" },
@@ -6,11 +6,48 @@ const services = [
   { id: "tradicional", name: "Esmaltado tradicional" }
 ];
 
+let services = [...fallbackServices];
 const selected = new Set();
 const grid = document.querySelector("#services-grid");
 const continueButton = document.querySelector("#continue-button");
 const servicesScreen = document.querySelector("#services-screen");
 const calendarScreen = document.querySelector("#calendar-screen");
+const connectionNote = document.querySelector("#connection-note");
+
+async function loadServices() {
+  const config = window.SAMY_SUPABASE_CONFIG;
+  if (!config?.url || !config?.publishableKey) {
+    connectionNote.textContent = "No se pudo iniciar la conexión. Mostramos el catálogo inicial.";
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      `${config.url}/rest/v1/services?select=id,name,duration_minutes&active=eq.true&order=name.asc`,
+      {
+        headers: {
+          apikey: config.publishableKey,
+          Authorization: `Bearer ${config.publishableKey}`
+        }
+      }
+    );
+
+    if (!response.ok) throw new Error("No se pudo consultar el catálogo.");
+    const databaseServices = await response.json();
+
+    if (databaseServices.length > 0) {
+      services = databaseServices;
+      connectionNote.textContent = "Catálogo actualizado.";
+    } else {
+      connectionNote.textContent = "Conexión lista. Estamos preparando los servicios del salón.";
+    }
+  } catch (error) {
+    console.error("SamyFNails: error al cargar servicios", error);
+    connectionNote.textContent = "No pudimos actualizar el catálogo. Mostramos las opciones iniciales.";
+  }
+
+  renderServices();
+}
 
 function renderServices() {
   grid.innerHTML = "";
@@ -53,3 +90,4 @@ if ("serviceWorker" in navigator) {
 }
 
 renderServices();
+loadServices();
