@@ -594,49 +594,126 @@
     }
   }
 
+  function bookingHasPassed(booking) {
+    const date = String(booking.booking_date).slice(0, 10);
+    if (date < localDateString()) return true;
+    if (date > localDateString()) return false;
+    const time = String(booking.start_time).slice(0, 5);
+    const [hours, minutes] = time.split(":").map(Number);
+    const start = new Date();
+    start.setHours(hours, minutes, 0, 0);
+    return start <= new Date();
+  }
+
+  function bookingDateLabel(booking) {
+    const date = String(booking.booking_date).slice(0, 10);
+    return new Date(date + "T12:00:00").toLocaleDateString("es-AR", {
+      weekday: "short", day: "2-digit", month: "2-digit", year: "numeric"
+    });
+  }
+
+  function renderUpcomingBookings(bookings) {
+    const target = $("#admin-bookings");
+    target.replaceChildren();
+    const upcoming = bookings.filter(booking =>
+      !bookingHasPassed(booking) && booking.status !== "cancelado"
+    ).sort((a,b) =>
+      String(a.booking_date).localeCompare(String(b.booking_date)) ||
+      String(a.start_time).localeCompare(String(b.start_time))
+    );
+    if (!upcoming.length) {
+      target.textContent = "No hay turnos próximos.";
+      return;
+    }
+    upcoming.forEach(booking => {
+      const card = document.createElement("div");
+      card.className = "admin-booking";
+      const heading = document.createElement("strong");
+      heading.textContent = booking.client_name + " · " + bookingDateLabel(booking) + " · " + String(booking.start_time).slice(0,5);
+      const detail = document.createElement("p");
+      detail.textContent = booking.client_phone + " · " + booking.status + " · " + booking.duration_minutes + " min";
+      card.append(heading, detail);
+      const actions = document.createElement("div");
+      actions.className = "admin-booking-actions";
+      if (booking.status !== "confirmado") {
+        const confirm = document.createElement("button");
+        confirm.type = "button";
+        confirm.textContent = "Confirmar";
+        confirm.addEventListener("click", () => updateBookingStatus(booking.id, "confirmado"));
+        actions.append(confirm);
+      }
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "Cancelar";
+      cancel.addEventListener("click", () => updateBookingStatus(booking.id, "cancelado"));
+      actions.append(cancel);
+      card.append(actions);
+      target.append(card);
+    });
+  }
+
+  function renderClientHistory(bookings) {
+    const target = $("#admin-client-history");
+    const search = ($("#admin-history-search")?.value || "").trim().toLowerCase();
+    target.replaceChildren();
+    const history = bookings.filter(booking =>
+      bookingHasPassed(booking) || booking.status === "cancelado"
+    );
+    const clients = new Map();
+    history.forEach(booking => {
+      const phone = String(booking.client_phone || "").replace(/\\s+/g, "");
+      const key = phone || String(booking.client_name || "sin teléfono").toLowerCase();
+      if (!clients.has(key)) clients.set(key, { name: booking.client_name, phone: booking.client_phone, bookings: [] });
+      clients.get(key).bookings.push(booking);
+    });
+    const rows = [...clients.values()].filter(client =>
+      (client.name + " " + client.phone).toLowerCase().includes(search)
+    ).sort((a,b) => a.name.localeCompare(b.name, "es"));
+    if (!rows.length) {
+      target.textContent = history.length ? "No hay clientas que coincidan con la búsqueda." : "Todavía no hay turnos anteriores.";
+      return;
+    }
+    rows.forEach(client => {
+      const details = document.createElement("details");
+      details.className = "client-history-card";
+      const summary = document.createElement("summary");
+      const title = document.createElement("strong");
+      title.textContent = client.name || "Clienta";
+      const meta = document.createElement("span");
+      meta.textContent = (client.phone || "Sin teléfono") + " · " + client.bookings.length + (client.bookings.length === 1 ? " turno" : " turnos");
+      summary.append(title, meta);
+      details.append(summary);
+      client.bookings.sort((a,b) =>
+        String(b.booking_date).localeCompare(String(a.booking_date)) ||
+        String(b.start_time).localeCompare(String(a.start_time))
+      ).forEach(booking => {
+        const item = document.createElement("div");
+        item.className = "history-booking";
+        const date = document.createElement("strong");
+        date.textContent = bookingDateLabel(booking) + " · " + String(booking.start_time).slice(0,5);
+        const info = document.createElement("p");
+        info.textContent = booking.duration_minutes + " min · " + booking.status;
+        item.append(date, info);
+        details.append(item);
+      });
+      target.append(details);
+    });
+  }
+
+  let cachedAdminBookings = [];
   async function loadAdminBookings() {
     const target = $("#admin-bookings");
     target.textContent = "Cargando turnos…";
     try {
-      const bookings = await adminApi("/rest/v1/bookings?select=id,client_name,client_phone,booking_date,start_time,duration_minutes,status&order=booking_date.desc,start_time.asc&limit=100");
-      target.replaceChildren();
-      if (!bookings?.length) {
-        target.textContent = "Todavía no hay turnos.";
-        return;
-      }
-      bookings.forEach((booking) => {
-        const card = document.createElement("div");
-        card.className = "admin-booking";
-        const date = String(booking.booking_date).slice(0, 10);
-        const time = String(booking.start_time).slice(0, 5);
-        const heading = document.createElement("strong");
-        heading.textContent = `${booking.client_name} · ${date} · ${time}`;
-        const detail = document.createElement("p");
-        detail.textContent = `${booking.client_phone} · ${booking.status} · ${booking.duration_minutes} min`;
-        card.append(heading, detail);
-        if (booking.status !== "cancelado") {
-          const actions = document.createElement("div");
-          actions.className = "admin-booking-actions";
-          if (booking.status !== "confirmado") {
-            const confirm = document.createElement("button");
-            confirm.type = "button";
-            confirm.textContent = "Confirmar";
-            confirm.addEventListener("click", () => updateBookingStatus(booking.id, "confirmado"));
-            actions.append(confirm);
-          }
-          const cancel = document.createElement("button");
-          cancel.type = "button";
-          cancel.textContent = "Cancelar";
-          cancel.addEventListener("click", () => updateBookingStatus(booking.id, "cancelado"));
-          actions.append(cancel);
-          card.append(actions);
-        }
-        target.append(card);
-      });
+      cachedAdminBookings = await adminApi("/rest/v1/bookings?select=id,client_name,client_phone,booking_date,start_time,duration_minutes,status&order=booking_date.desc,start_time.asc&limit=1000");
+      renderUpcomingBookings(cachedAdminBookings || []);
+      renderClientHistory(cachedAdminBookings || []);
     } catch (error) {
       target.textContent = error.message || "No se pudieron cargar los turnos.";
     }
   }
+
+  $("#admin-history-search").addEventListener("input", () => renderClientHistory(cachedAdminBookings));
 
   async function updateBookingStatus(id, status) {
     try {
