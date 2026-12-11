@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+:root{font-family:'DM Sans',sans-serif;color:#352b40;background:#f8f5fb;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top right,#eee5f8 0,transparent 36%),#f8f5fb}
+.app-shell{width:min(100%,560px);min-height:100vh;margin:auto;padding:28px 22px 20px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 0 30px}
+.brand-mark{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#bba4dc,#8063ad);display:grid;place-items:center;color:white;font-family:'Playfair Display',serif;font-size:19px;box-shadow:0 7px 18px #8c70b533}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#987db8;margin:0 0 5px}
+h1{font-family:'Playfair Display',serif;font-size:23px;margin:0;color:#49385d}
+.intro{margin:8px 0 22px}
+.intro h2{font-family:'Playfair Display',serif;font-size:30px;line-height:1.15;margin:7px 0;color:#40304f}
+.intro>p:last-child{font-size:14px;color:#82768c;margin:9px 0 0;line-height:1.5}
+.services-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.service-card{position:relative;min-height:166px;border:2px solid transparent;border-radius:20px;overflow:hidden;padding:0;text-align:left;cursor:pointer;background:linear-gradient(145deg,#d9c9e9,#a68bc4);box-shadow:0 8px 20px #6d52751a;transition:transform .16s,border-color .16s}
+.service-card:nth-child(2){background:linear-gradient(145deg,#ead8e2,#b88cae)}
+.service-card:nth-child(3){background:linear-gradient(145deg,#e8d8c9,#b99a83)}
+.service-card:nth-child(4){background:linear-gradient(145deg,#d9d6e8,#9186b2)}
+.service-card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#30233b00 25%,#30233b99 100%)}
+.service-card.selected{border-color:#725493;transform:translateY(-2px);box-shadow:0 0 0 3px #bca8d755,0 9px 22px #6d527522}
+.service-name{position:absolute;left:15px;right:12px;bottom:15px;color:white;font-weight:700;font-size:16px;text-shadow:0 1px 5px #30233b66}
+.service-check{position:absolute;top:12px;right:12px;width:25px;height:25px;border-radius:50%;background:#ffffffdf;color:#725493;display:grid;place-items:center;font-weight:700;opacity:0}
+.selected .service-check{opacity:1}
+.primary-button{width:100%;border:0;border-radius:16px;padding:16px;background:linear-gradient(100deg,#9274b9,#77569f);color:white;font:700 15px 'DM Sans',sans-serif;margin-top:24px;box-shadow:0 8px 18px #8465a633}
+.primary-button:disabled{opacity:.42;box-shadow:none}
+.back-button{border:0;background:transparent;color:#8064a1;font:600 14px 'DM Sans',sans-serif;padding:5px 0 15px;text-align:left}
+.calendar-placeholder{border:1px solid #e8deef;background:#fff;border-radius:22px;padding:30px 22px;text-align:center;margin-top:10px;box-shadow:0 8px 24px #6d52750a}
+.calendar-icon{width:54px;height:54px;margin:0 auto 15px;border-radius:18px;background:#f0e9f7;color:#9274b9;display:grid;place-items:center;font-size:28px}
+.calendar-placeholder h3{font-family:'Playfair Display',serif;font-size:21px;margin:0 0 9px;color:#49385d}
+.calendar-placeholder p{font-size:13px;line-height:1.6;color:#82768c;margin:0}
+.hidden{display:none!important}
+footer{text-align:center;color:#a69aaa;font-size:11px;margin-top:auto;padding:34px 0 5px}
+footer span{color:#b58bb7}
+@media(min-width:480px){.service-card{min-height:190px}}
