@@ -66,9 +66,8 @@
   }
 
   async function loadServices() {
-    const filter = encodeURIComponent(`(${SERVICE_NAMES.join(",")})`);
     const [rows, pairs] = await Promise.all([
-      api(`/rest/v1/services?select=id,name,duration_minutes&active=eq.true&name=in.${filter}&order=name.asc`),
+      api("/rest/v1/services?select=id,name,duration_minutes&active=eq.true&order=name.asc"),
       api("/rest/v1/service_parallel?select=service_id,parallel_service_id")
     ]);
 
@@ -401,8 +400,7 @@
 
 
   async function loadAdminServices() {
-    const filter = encodeURIComponent(`(${SERVICE_NAMES.join(",")})`);
-    const rows = await adminApi(`/rest/v1/services?select=id,name,duration_minutes,active&name=in.${filter}&order=name.asc`);
+    const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active&order=name.asc");
     const target = $("#admin-services-editor");
     target.replaceChildren();
     (rows || []).forEach((service) => {
