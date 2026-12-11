@@ -249,3 +249,15 @@ footer .footer-heart{color:#f2c7e5}
 footer .admin-link{color:#e3d5ed}
 @media(min-width:480px){.service-card{min-height:0;height:auto;aspect-ratio:1/1}}
 @media(max-width:350px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{min-height:0}}
+
+
+/* Encabezado con el logo real del salón */
+.brand{
+  display:flex;align-items:center;justify-content:center;
+  min-height:112px;padding:12px 8px 22px;text-align:center
+}
+.salon-logo{
+  display:block;width:auto;height:auto;
+  max-width:min(78%,300px);max-height:116px;
+  object-fit:contain;filter:drop-shadow(0 5px 12px #39244a44)
+}
