@@ -124,12 +124,12 @@
       card.append(name, check);
 
       card.addEventListener("click", () => {
-        selectedServices.clear();
-        selectedServices.add(service.id);
+        if (selectedServices.has(service.id)) selectedServices.delete(service.id);
+        else selectedServices.add(service.id);
         selectedSlot = "";
         renderServices();
-        continueButton.disabled = false;
-        continueButton.click();
+        continueButton.disabled = selectedServices.size === 0;
+        continueButton.textContent = selectedServices.size > 1 ? "Ver horarios · " + selectedServices.size + " servicios" : "Ver horarios";
       });
       grid.append(card);
     }
