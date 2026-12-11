@@ -661,7 +661,7 @@
     );
     const clients = new Map();
     history.forEach(booking => {
-      const phone = String(booking.client_phone || "").replace(/\\s+/g, "");
+      const phone = String(booking.client_phone || "").replace(/\s+/g, "");
       const key = phone || String(booking.client_name || "sin teléfono").toLowerCase();
       if (!clients.has(key)) clients.set(key, { name: booking.client_name, phone: booking.client_phone, bookings: [] });
       clients.get(key).bookings.push(booking);
