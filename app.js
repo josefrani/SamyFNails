@@ -180,7 +180,7 @@
     const greeting = $("#customer-greeting");
     const editButton = $("#customer-edit");
     if (hasProfile) {
-      greeting.textContent = editing ? "" : "¡Hola, " + saved.name.split(" ")[0] + "! 💜";
+      greeting.textContent = editing ? "" : "¡Hola, " + saved.name.split(" ")[0] + "!";
       greeting.classList.toggle("hidden", editing);
       editButton.classList.toggle("hidden", editing);
       fields.classList.toggle("hidden", !editing);
