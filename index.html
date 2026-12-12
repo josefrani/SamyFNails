@@ -6,24 +6,23 @@
   <meta name="theme-color" content="#8d70bd">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link rel="stylesheet" href="./styles.css?v=18">
   <title>Samy F. Nails</title>
 </head>
 <body>
   <main class="app-shell">
     <header class="brand">
-      <img id="salon-logo" class="salon-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy" onerror="this.style.display='none'">
       <button id="admin-open" class="settings-button" type="button" aria-label="Abrir administración" title="Administración">⚙</button>
     </header>
 
     <section id="services-screen" class="screen">
-      <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
-      <div class="intro">
-        <p class="eyebrow">TU MOMENTO ES AHORA</p>
-        <h2>¿Qué hacemos hoy?</h2>
-        <p>Elegí tu servicio y encontrá el momento perfecto para vos.</p>
+      <section class="intro welcome-composition" aria-label="Bienvenida a Samy FNails">
+        <img id="salon-logo" class="salon-logo welcome-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy FNails" onerror="this.style.display='none'">
+        <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
+        <p class="eyebrow welcome-message">¡Qué lindo es tenerte por acá!</p>
+        <p class="home-service-prompt">Elegí tu servicio</p>
         <p id="connection-note" class="hidden" aria-live="polite">Conectando con el salón…</p>
-      </div>
+      </section>
       <div id="services-grid" class="services-grid" aria-live="polite"></div>
       <button id="continue-button" class="primary-button" disabled>Ver horarios</button>
       <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
@@ -144,6 +143,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=17" defer></script>
+  <script src="./app.js?v=18" defer></script>
 </body>
 </html>
