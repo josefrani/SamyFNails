@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624857142114",
+    "project_id": "samyfnails",
+    "storage_bucket": "samyfnails.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624857142114:android:ef965a2f58fb7980ba123b",
+        "android_client_info": {
+          "package_name": "com.samyfnails.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkTPTGd8RlEIDs4CK8iqEw2vwqptfl4jE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
