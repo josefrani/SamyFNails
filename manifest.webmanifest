@@ -4,8 +4,8 @@
   "description": "Reservá tu turno en Samy F. Nails",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4edf7",
-  "theme_color": "#9877b4",
+  "background_color": "#f8e8f1",
+  "theme_color": "#f0d8e9",
   "lang": "es-AR",
   "scope": "./"
 }
