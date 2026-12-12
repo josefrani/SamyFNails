@@ -1,6 +1,6 @@
 package com.samyfnails.app;
 
-import android.app.Activity;
+import android.Manifest;\nimport android.app.Activity;\nimport android.content.pm.PackageManager;\nimport android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -12,13 +12,13 @@ import android.webkit.WebSettings;
 import android.view.KeyEvent;
 
 public class MainActivity extends Activity {
-    private static final int FILE_CHOOSER_REQUEST = 4102;
+    private static final int FILE_CHOOSER_REQUEST = 4102;\n    private static final int NOTIFICATION_PERMISSION_REQUEST = 4103;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final String APP_URL = "https://josefrani.github.io/SamyFNails/";
 
     @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState);\n        requestNotificationPermissionIfNeeded();
         webView = new WebView(this);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
