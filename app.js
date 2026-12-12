@@ -444,6 +444,24 @@
     return payload;
   }
 
+  async function syncNativeFcmToken() {
+    const nativeBridge = window.SamyNative;
+    if (!nativeBridge || typeof nativeBridge.getFcmToken !== "function"
+        || !adminSession?.access_token || !adminSession?.user?.id) return;
+    const token = nativeBridge.getFcmToken();
+    if (!token) return;
+    await adminApi("/rest/v1/samy_fcm_tokens?on_conflict=fcm_token", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: {
+        user_id: adminSession.user.id,
+        fcm_token: token,
+        platform: "android",
+        device_label: "Samy Nails Android"
+      }
+    });
+  }
+
   function adminMessage(text, kind = "") {
     const target = $("#admin-login-message");
     target.textContent = text;
@@ -481,6 +499,7 @@
       $("#admin-login").classList.add("hidden");
       $("#admin-content").classList.remove("hidden");
       await loadAdminData();
+      try { await syncNativeFcmToken(); } catch (error) { console.warn("No se pudo registrar el token FCM:", error); }
     } else {
       $("#admin-login").classList.remove("hidden");
       $("#admin-content").classList.add("hidden");
@@ -511,6 +530,7 @@
       $("#admin-content").classList.remove("hidden");
       adminMessage("");
       await loadAdminData();
+      try { await syncNativeFcmToken(); } catch (error) { console.warn("No se pudo registrar el token FCM:", error); }
     } catch (error) {
       adminMessage(error.message || "No se pudo iniciar sesión.");
     }
