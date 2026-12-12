@@ -483,3 +483,18 @@ footer .admin-link{color:#e3d5ed}
 .client-booking-date{margin:0;color:#634a72;font:700 14px 'DM Sans',sans-serif;text-transform:capitalize}
 .client-booking-services{margin:7px 0 0;color:#897493;font:12px 'DM Sans',sans-serif}
 .client-upcoming-closing{margin:17px 0 0;color:#80668d;font:italic 12px 'DM Sans',sans-serif;line-height:1.5}
+
+
+/* Identidad visual Samy Nails: rosa y lila suaves del logo original */
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(250,190,220,.58) 0,transparent 38%),
+    radial-gradient(ellipse at 88% 24%,rgba(205,177,232,.50) 0,transparent 42%),
+    linear-gradient(145deg,#f8e8f1 0%,#f4e8f7 52%,#e9e0f5 100%);
+}
+.app-shell{background:transparent}
+#services-screen .intro h2{font-size:clamp(23px,6vw,29px);line-height:1.2;max-width:100%;}
+#services-screen .intro .eyebrow{font-size:12px;letter-spacing:.4px;text-transform:none;color:#f5e8f5}
+#services-screen .intro>p:not(.eyebrow){line-height:1.55}
+.customer-greeting{background:#fff9fcdd;color:#684b78;border:1px solid #fff;box-shadow:0 5px 18px #8c6b9b18}
+.client-upcoming-card{margin-bottom:20px}
