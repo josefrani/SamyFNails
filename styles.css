@@ -463,3 +463,11 @@ footer .admin-link{color:#e3d5ed}
 #services-screen .welcome-composition .home-service-prompt{margin:0;color:#4a3554;font:600 24px 'Playfair Display',serif;letter-spacing:.1px}
 #services-screen .welcome-composition #connection-note{margin-top:10px;color:#806c8b;font-size:11px}
 @media(max-width:390px){#services-screen .welcome-composition{padding:18px 18px 21px}.welcome-logo{max-height:94px}#services-screen .welcome-composition .home-service-prompt{font-size:22px}}
+
+
+/* Ajuste solicitado: una sola superficie de color y saludo completo */
+#services-screen .welcome-composition{background:#eadbed!important;border:0!important;box-shadow:none!important;border-radius:0 0 28px 28px!important}
+#services-screen .welcome-composition:after{content:none!important}
+#services-screen .welcome-composition .home-greeting{background:transparent!important;color:#634675!important}
+#services-screen .welcome-composition .welcome-message{color:#634675!important}
+#services-screen .welcome-composition .home-service-prompt{color:#4a3554!important}
