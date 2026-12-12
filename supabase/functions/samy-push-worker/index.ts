@@ -8,6 +8,58 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+let cachedFcmAccessToken: { value: string; expiresAt: number } | null = null;
+
+function base64Url(input: Uint8Array | string): string {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+function pemToBytes(pem: string): ArrayBuffer {
+  const body = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
+  const binary = atob(body);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function getFcmAccessToken(account: any): Promise<string> {
+  if (cachedFcmAccessToken && cachedFcmAccessToken.expiresAt > Date.now() + 60000) return cachedFcmAccessToken.value;
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = base64Url(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + base64Url(JSON.stringify({
+    iss: account.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging",
+    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
+  }));
+  const key = await crypto.subtle.importKey("pkcs8", pemToBytes(account.private_key),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  const assertion = unsigned + "." + base64Url(new Uint8Array(signature));
+  const response = await fetch("https://oauth2.googleapis.com/token", { method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
+  });
+  if (!response.ok) throw new Error("Firebase OAuth token request failed: " + response.status);
+  const result = await response.json();
+  cachedFcmAccessToken = { value: result.access_token, expiresAt: Date.now() + result.expires_in * 1000 };
+  return result.access_token;
+}
+
+async function sendFcmMessage(account: any, deviceToken: string, title: string, body: string) {
+  const accessToken = await getFcmAccessToken(account);
+  const response = await fetch("https://fcm.googleapis.com/v1/projects/" + account.project_id + "/messages:send", {
+    method: "POST", headers: { "Authorization": "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: { token: deviceToken, data: { title, body }, android: { priority: "high" } } }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    if (response.status === 404 || (response.status === 400 && detail.includes("UNREGISTERED"))) return false;
+    throw new Error("Firebase send failed: " + response.status + " " + detail.slice(0, 300));
+  }
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
@@ -52,6 +104,9 @@ Deno.serve(async (req) => {
     const { data: subscriptions, error: subscriptionError } = await supabase
       .from("samy_push_subscriptions").select("id,endpoint,p256dh,auth_secret")
       .eq("user_id", event.recipient_user_id);
+    const { data: fcmDevices, error: fcmDevicesError } = await supabase
+      .from("samy_fcm_tokens").select("id,fcm_token")
+      .eq("user_id", event.recipient_user_id);
 
     if (subscriptionError) {
       await supabase.from("samy_push_outbox").update({
@@ -62,17 +117,39 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    if (!subscriptions || subscriptions.length === 0) {
-      await supabase.from("samy_push_outbox").update({
-        claimed_at: null,
+    if (fcmDevicesError) {
+      await supabase.from("samy_push_outbox").update({ claimed_at: null,
         available_at: new Date(Date.now() + 60_000).toISOString(),
-        last_error: "No administrator push subscriptions are registered yet.",
-      }).eq("id", event.id);
+        last_error: "Could not load administrator Firebase tokens." }).eq("id", event.id);
+      results.push({ id: event.id, sent: false });
+      continue;
+    }
+    if ((!subscriptions || subscriptions.length === 0) && (!fcmDevices || fcmDevices.length === 0)) {
+      await supabase.from("samy_push_outbox").update({ claimed_at: null,
+        available_at: new Date(Date.now() + 60_000).toISOString(),
+        last_error: "No administrator push subscriptions or Firebase tokens are registered yet." }).eq("id", event.id);
       results.push({ id: event.id, sent: false, waiting_for_subscription: true });
       continue;
     }
 
     let failed = false;
+    if (fcmDevices && fcmDevices.length > 0) {
+      const accountJson = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
+      if (!accountJson) failed = true;
+      else {
+        try {
+          const account = JSON.parse(accountJson);
+          const title = event.event_type === "booking_cancelled" ? "Turno cancelado" : "Nuevo turno confirmado";
+          const body = event.payload?.message || (event.event_type === "booking_cancelled" ? "Se canceló un turno." : "Una clienta confirmó un turno.");
+          for (const device of fcmDevices) {
+            try {
+              const delivered = await sendFcmMessage(account, device.fcm_token, title, body);
+              if (!delivered) await supabase.from("samy_fcm_tokens").delete().eq("id", device.id);
+            } catch (_sendError) { failed = true; }
+          }
+        } catch (_accountError) { failed = true; }
+      }
+    }
     for (const sub of subscriptions || []) {
       const message = {
         title: event.event_type === "booking_cancelled" ? "Turno cancelado" : "Nuevo turno confirmado",
