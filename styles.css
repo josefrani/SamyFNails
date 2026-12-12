@@ -498,3 +498,16 @@ body{
 #services-screen .intro>p:not(.eyebrow){line-height:1.55}
 .customer-greeting{background:#fff9fcdd;color:#684b78;border:1px solid #fff;box-shadow:0 5px 18px #8c6b9b18}
 .client-upcoming-card{margin-bottom:20px}
+
+
+/* Portada integrada de bienvenida Samy FNails — v21 */
+.brand{position:relative;display:flex;justify-content:flex-end;align-items:center;min-height:38px;padding:0;margin:0 0 8px}
+.brand .settings-button{position:relative;top:auto;right:auto;width:34px;height:34px;background:#ffffffb8;color:#79568e;border:1px solid #e8d8ed;box-shadow:0 3px 12px #76558f18;backdrop-filter:none}
+#services-screen .welcome-composition{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;position:relative;overflow:hidden;margin:0 -20px 20px;padding:22px 22px 24px;border:1px solid #ffffffc9;border-radius:0 0 30px 30px;background:radial-gradient(ellipse at 15% 0%,#f8eaf3 0%,transparent 48%),linear-gradient(135deg,#e8d8f0 0%,#f2e2ed 56%,#f8e9e9 100%);box-shadow:0 10px 26px #86658b18}
+#services-screen .welcome-composition:after{content:"✦";position:absolute;right:22px;top:18px;font-family:Georgia,serif;font-size:34px;color:#ffffffb5;transform:rotate(12deg);pointer-events:none}
+.welcome-logo{display:block;width:auto;height:auto;max-width:min(68%,220px);max-height:112px;object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 5px 12px #39244a20)}
+#services-screen .welcome-composition .home-greeting{display:block;margin:0 0 7px;padding:0;background:transparent;color:#634675;font:700 20px 'DM Sans',sans-serif}
+#services-screen .welcome-composition .welcome-message{margin:0 0 15px;color:#79578d;font-size:14px;letter-spacing:.25px;font-weight:600}
+#services-screen .welcome-composition .home-service-prompt{margin:0;color:#4a3554;font:600 24px 'Playfair Display',serif;letter-spacing:.1px}
+#services-screen .welcome-composition #connection-note{margin-top:10px;color:#806c8b;font-size:11px}
+@media(max-width:390px){#services-screen .welcome-composition{padding:18px 18px 21px}.welcome-logo{max-height:94px}.#services-screen .welcome-composition .home-service-prompt{font-size:22px}}
