@@ -3,7 +3,7 @@
 
   const config = window.SAMY_SUPABASE_CONFIG;
   const CUSTOMER_KEY = "samyFNailsCustomerV1";
-  const CLIENT_BOOKING_KEY = "samyFNailsUpcomingBookingV1";
+  const CLIENT_BOOKING_KEY = "samyFNailsUpcomingBookingsV2";
   const PROMO_SETTING_ID = "promo_banner";
   const LOGO_SETTING_ID = "salon_logo";
   const ARCHIVED_CLIENTS_SETTING_ID = "archived_history_clients";
@@ -224,13 +224,31 @@
     return appointment <= new Date();
   }
 
+  function readClientBookings() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(CLIENT_BOOKING_KEY) || "null");
+      if (Array.isArray(stored)) return stored;
+      if (stored && typeof stored === "object") return [stored];
+    } catch {}
+    // Migrar la reserva guardada por la versión anterior sin perderla.
+    try {
+      const legacy = JSON.parse(localStorage.getItem("samyFNailsUpcomingBookingV1") || "null");
+      if (legacy && typeof legacy === "object") return [legacy];
+    } catch {}
+    return [];
+  }
+
   function renderClientUpcomingBooking() {
     const card = $("#client-upcoming-card");
     if (!card) return;
-    let booking = null;
-    try { booking = JSON.parse(localStorage.getItem(CLIENT_BOOKING_KEY) || "null"); } catch {}
-    if (!booking || clientBookingIsPast(booking)) {
-      if (booking) localStorage.removeItem(CLIENT_BOOKING_KEY);
+    const upcoming = readClientBookings()
+      .filter((booking) => !clientBookingIsPast(booking))
+      .sort((a, b) => (String(a.bookingDate) + String(a.startTime)).localeCompare(String(b.bookingDate) + String(b.startTime)));
+    localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(upcoming));
+    const legacy = localStorage.getItem("samyFNailsUpcomingBookingV1");
+    if (legacy) localStorage.removeItem("samyFNailsUpcomingBookingV1");
+    const booking = upcoming[0] || null;
+    if (!booking) {
       card.classList.add("hidden");
       $("#services-screen .intro").classList.remove("hidden");
       $("#services-grid").classList.remove("hidden");
@@ -249,10 +267,11 @@
     $("#client-booking-services").textContent = booking.serviceLabel || "Tu turno en Samy F. Nails";
     card.classList.remove("hidden");
     $("#customer-greeting").classList.add("hidden");
-    $("#services-screen .intro").classList.add("hidden");
-    $("#services-grid").classList.add("hidden");
-    $("#continue-button").classList.add("hidden");
-    $("#promo-banner").classList.add("hidden");
+    // La tarjeta del próximo turno acompaña la pantalla: nunca bloquea nuevas reservas.
+    $("#services-screen .intro").classList.remove("hidden");
+    $("#services-grid").classList.remove("hidden");
+    $("#continue-button").classList.remove("hidden");
+    $("#promo-banner").classList.remove("hidden");
   }
 
   let weekOffset = 0;
@@ -367,13 +386,15 @@
         .map((service) => service.name)
         .join(" + ");
       setMessage(`¡Turno confirmado! ¡Te espero! 💜\n${serviceLabel}\n${dateLabel} · ${selectedSlot}\nA nombre de ${name}.`, "success");
-      localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify({
+      const savedBookings = readClientBookings();
+      savedBookings.push({
         name,
         bookingDate: date,
         startTime: selectedSlot,
         serviceLabel,
         savedAt: Date.now()
-      }));
+      });
+      localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(savedBookings));
       selectedSlot = "";
       selectedServices.clear();
       renderServices();
