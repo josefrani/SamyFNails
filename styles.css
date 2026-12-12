@@ -510,4 +510,4 @@ body{
 #services-screen .welcome-composition .welcome-message{margin:0 0 15px;color:#79578d;font-size:14px;letter-spacing:.25px;font-weight:600}
 #services-screen .welcome-composition .home-service-prompt{margin:0;color:#4a3554;font:600 24px 'Playfair Display',serif;letter-spacing:.1px}
 #services-screen .welcome-composition #connection-note{margin-top:10px;color:#806c8b;font-size:11px}
-@media(max-width:390px){#services-screen .welcome-composition{padding:18px 18px 21px}.welcome-logo{max-height:94px}.#services-screen .welcome-composition .home-service-prompt{font-size:22px}}
+@media(max-width:390px){#services-screen .welcome-composition{padding:18px 18px 21px}.welcome-logo{max-height:94px}#services-screen .welcome-composition .home-service-prompt{font-size:22px}}
