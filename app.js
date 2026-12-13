@@ -265,6 +265,7 @@
       weekday: "long", day: "2-digit", month: "long", year: "numeric"
     });
     $("#client-booking-services").textContent = booking.serviceLabel || "Tu turno en Samy F. Nails";
+    $("#client-booking-status").textContent = booking.status === "pendiente" ? "Turno pendiente" : "Turno confirmado 💜";
     card.classList.remove("hidden");
     $("#customer-greeting").classList.add("hidden");
     // La tarjeta del próximo turno acompaña la pantalla: nunca bloquea nuevas reservas.
@@ -272,6 +273,42 @@
     $("#services-grid").classList.remove("hidden");
     $("#continue-button").classList.remove("hidden");
     $("#promo-banner").classList.remove("hidden");
+  }
+
+  async function loadClientBookingFromServer() {
+    const customer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
+    if (!customer?.phone) return;
+    const bookings = readClientBookings();
+    const candidates = bookings
+      .filter((booking) => booking.bookingId && !clientBookingIsPast(booking))
+      .sort((a, b) => (String(a.bookingDate) + String(a.startTime)).localeCompare(String(b.bookingDate) + String(b.startTime)));
+    if (!candidates.length) return;
+
+    const localBooking = candidates[0];
+    try {
+      const booking = await api("/rest/v1/rpc/samy_get_client_booking", {
+        method: "POST",
+        body: {
+          p_booking_id: String(localBooking.bookingId),
+          p_client_phone: customer.phone
+        }
+      });
+      if (!booking || !booking.id) return;
+      const updated = bookings.filter((item) => item.bookingId !== localBooking.bookingId);
+      updated.push({
+        ...localBooking,
+        bookingId: booking.id,
+        name: booking.name || localBooking.name || customer.name,
+        bookingDate: booking.bookingDate,
+        startTime: booking.startTime,
+        serviceLabel: booking.serviceLabel || localBooking.serviceLabel,
+        status: booking.status
+      });
+      localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(updated));
+      renderClientUpcomingBooking();
+    } catch (error) {
+      console.warn("No se pudo actualizar el próximo turno:", error);
+    }
   }
 
   let weekOffset = 0;
@@ -388,10 +425,12 @@
       setMessage(`¡Turno confirmado! ¡Te espero! 💜\n${serviceLabel}\n${dateLabel} · ${selectedSlot}\nA nombre de ${name}.`, "success");
       const savedBookings = readClientBookings();
       savedBookings.push({
+        bookingId: String(result?.id || ""),
         name,
         bookingDate: date,
         startTime: selectedSlot,
         serviceLabel,
+        status: result?.status || "confirmado",
         savedAt: Date.now()
       });
       localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(savedBookings));
@@ -1123,6 +1162,7 @@
   dateInput.min = localDateString();
   restoreCustomer();
   renderClientUpcomingBooking();
+  loadClientBookingFromServer();
   loadSalonLogo().catch(() => {});
   loadServices().catch((error) => {
     $("#connection-note").textContent = error.message || "No pudimos conectar con el salón.";
