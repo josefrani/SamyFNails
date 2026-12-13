@@ -523,6 +523,7 @@
   }
 
   async function loadAdminData() {
+    await loadServices();
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
     await Promise.all([loadAdminServices(), loadAdminWeek(), loadAdminBookings()]);
@@ -668,6 +669,7 @@
     const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active,image_path,image_url&order=name.asc");
     const target = $("#admin-services-editor");
     target.replaceChildren();
+    renderAdminManualServices((rows || []).filter((service) => service.active));
     (rows || []).forEach((service) => {
       const row = document.createElement("div");
       row.className = "admin-service-row";
@@ -766,6 +768,154 @@
       message.className = "booking-message success";
     } catch (error) {
       message.textContent = error.message || "No se pudo agregar el servicio.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+
+  let adminManualSelectedServices = new Set();
+  let adminManualSlotsRequest = 0;
+
+  function adminManualDuration() {
+    const groups = [];
+    for (const id of adminManualSelectedServices) {
+      const service = services.find((item) => item.id === id);
+      if (!service) continue;
+      const group = groups.find((members) => members.every((member) => isParallel(member.id, id)));
+      if (group) group.push(service);
+      else groups.push([service]);
+    }
+    const workMinutes = groups.reduce((sum, group) => sum + Math.max(...group.map((item) => item.duration)), 0);
+    return workMinutes ? workMinutes + 30 : 0;
+  }
+
+  function renderAdminManualServices(activeServices) {
+    const target = $("#admin-manual-services");
+    target.replaceChildren();
+    adminManualSelectedServices = new Set();
+    if (!activeServices.length) {
+      target.textContent = "No hay servicios activos.";
+      $("#admin-manual-duration").textContent = "Activá al menos un servicio para cargar turnos.";
+      return;
+    }
+    activeServices.forEach((service) => {
+      const label = document.createElement("label");
+      label.className = "admin-manual-service";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = String(service.id);
+      checkbox.addEventListener("change", () => {
+        if (checkbox.checked) adminManualSelectedServices.add(String(service.id));
+        else adminManualSelectedServices.delete(String(service.id));
+        const duration = adminManualDuration();
+        $("#admin-manual-duration").textContent = duration
+          ? "Duración del turno: " + duration + " minutos (incluye el margen del salón)."
+          : "Elegí uno o más servicios.";
+        loadAdminManualSlots().catch((error) => {
+          $("#admin-manual-message").textContent = error.message || "No se pudieron consultar los horarios.";
+        });
+      });
+      const name = document.createElement("span");
+      name.textContent = service.name;
+      label.append(checkbox, name);
+      target.append(label);
+    });
+    $("#admin-manual-duration").textContent = "Elegí uno o más servicios.";
+  }
+
+  async function loadAdminManualSlots() {
+    const requestId = ++adminManualSlotsRequest;
+    const select = $("#admin-manual-time");
+    const message = $("#admin-manual-message");
+    const date = $("#admin-manual-date").value;
+    const duration = adminManualDuration();
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    if (!date || !duration) {
+      placeholder.textContent = "Elegí fecha y servicio";
+      select.append(placeholder);
+      return;
+    }
+    placeholder.textContent = "Consultando horarios…";
+    select.append(placeholder);
+    try {
+      const rows = await adminApi("/rest/v1/rpc/samy_available_slots", {
+        method: "POST",
+        body: { p_date: date, p_duration_minutes: duration }
+      });
+      if (requestId !== adminManualSlotsRequest) return;
+      select.replaceChildren();
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = rows?.length ? "Elegí un horario" : "No hay horarios disponibles";
+      select.append(first);
+      (rows || []).forEach((row) => {
+        const option = document.createElement("option");
+        option.value = String(row.slot_time).slice(0, 5);
+        option.textContent = option.value;
+        select.append(option);
+      });
+      if (message && rows?.length) {
+        message.textContent = "";
+        message.className = "booking-message";
+      }
+    } catch (error) {
+      if (requestId !== adminManualSlotsRequest) return;
+      select.replaceChildren();
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No se pudieron cargar los horarios";
+      select.append(option);
+      throw error;
+    }
+  }
+
+  async function createManualBooking() {
+    const name = $("#admin-manual-name").value.trim();
+    const phone = $("#admin-manual-phone").value.trim();
+    const date = $("#admin-manual-date").value;
+    const time = $("#admin-manual-time").value;
+    const serviceIds = [...adminManualSelectedServices];
+    const message = $("#admin-manual-message");
+    const button = $("#admin-manual-create");
+    if (!name || !phone || !date || !time || !serviceIds.length) {
+      message.textContent = "Completá nombre, teléfono, fecha, servicio y horario.";
+      message.className = "booking-message";
+      return;
+    }
+    if (date < localDateString()) {
+      message.textContent = "Elegí una fecha de hoy en adelante.";
+      message.className = "booking-message";
+      return;
+    }
+    button.disabled = true;
+    message.textContent = "Guardando turno…";
+    message.className = "booking-message";
+    try {
+      const result = await adminApi("/rest/v1/rpc/samy_create_booking", {
+        method: "POST",
+        body: {
+          p_client_name: name,
+          p_client_phone: phone,
+          p_booking_date: date,
+          p_start_time: time,
+          p_service_ids: serviceIds,
+          p_notes: ""
+        }
+      });
+      if (!result?.id) throw new Error("No se recibió la confirmación del turno.");
+      message.textContent = "¡Turno cargado y confirmado! Ya aparece en Próximos turnos y el horario quedó reservado.";
+      message.className = "booking-message success";
+      $("#admin-manual-name").value = "";
+      $("#admin-manual-phone").value = "";
+      $("#admin-manual-time").value = "";
+      await Promise.all([loadAdminBookings(), loadAdminManualSlots()]);
+    } catch (error) {
+      message.textContent = error.message || "No se pudo guardar el turno. Volvé a consultar los horarios.";
+      message.className = "booking-message";
+      await loadAdminManualSlots().catch(() => {});
     } finally {
       button.disabled = false;
     }
@@ -1034,6 +1184,12 @@
     $("#admin-week-message").textContent = error.message;
   }));
   $("#admin-save-week").addEventListener("click", saveAdminWeek);
+  $("#admin-manual-date").min = localDateString();
+  $("#admin-manual-date").value = localDateString();
+  $("#admin-manual-date").addEventListener("change", () => loadAdminManualSlots().catch((error) => {
+    $("#admin-manual-message").textContent = error.message || "No se pudieron consultar los horarios.";
+  }));
+  $("#admin-manual-create").addEventListener("click", createManualBooking);
   $("#admin-add-service").addEventListener("click", createAdminService);
   $("#admin-push-enable").addEventListener("click", enableAdminPush);
   $("#admin-logo-upload").addEventListener("click", uploadSalonLogo);
