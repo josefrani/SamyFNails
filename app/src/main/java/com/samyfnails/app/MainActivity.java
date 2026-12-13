@@ -64,8 +64,9 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl(APP_URL);
+        // Always load the live app URL so the WebView does not restore a stale page snapshot.
+        webView.clearCache(false);
+        webView.loadUrl(APP_URL);
     }
 
     @Override
