@@ -597,6 +597,7 @@
 
 
   let galleryPosts = [];
+  let editingGalleryPostId = "";
 
   function renderGallery() {
     const section = $("#gallery-section");
@@ -686,14 +687,54 @@
       row.className = "admin-gallery-item";
       const label = document.createElement("span");
       label.textContent = (post.category ? post.category + " · " : "") + post.title;
+      const actions = document.createElement("div");
+      actions.className = "admin-gallery-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "history-archive-button";
+      edit.textContent = "Editar";
+      edit.addEventListener("click", () => {
+        editingGalleryPostId = post.id;
+        $("#admin-gallery-category").value = post.category || "Trabajo";
+        $("#admin-gallery-title").value = post.title || "";
+        $("#admin-gallery-description").value = post.description || "";
+        $("#admin-gallery-cover").value = "";
+        $("#admin-gallery-photos").value = "";
+        $("#admin-gallery-save-edit").classList.remove("hidden");
+        $("#admin-gallery-message").textContent = "Editando: " + post.title;
+        $("#admin-gallery-title").focus();
+        $("#admin-gallery").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "history-archive-button";
       remove.textContent = "Eliminar";
       remove.addEventListener("click", () => deleteGalleryPost(post.id));
-      row.append(label, remove);
+      actions.append(edit, remove);
+      row.append(label, actions);
       target.append(row);
     }
+  }
+
+  async function saveGalleryPostEdits() {
+    const message = $("#admin-gallery-message");
+    const button = $("#admin-gallery-save-edit");
+    const post = galleryPosts.find((item) => item.id === editingGalleryPostId);
+    if (!post) { editingGalleryPostId = ""; button.classList.add("hidden"); return; }
+    const title = $("#admin-gallery-title").value.trim();
+    if (!title) { message.textContent = "El título no puede quedar vacío."; return; }
+    button.disabled = true;
+    try {
+      const updated = galleryPosts.map((item) => item.id === editingGalleryPostId
+        ? { ...item, category: $("#admin-gallery-category").value, title, description: $("#admin-gallery-description").value.trim() }
+        : item);
+      await saveGalleryPosts(updated);
+      editingGalleryPostId = "";
+      button.classList.add("hidden");
+      message.textContent = "Publicación actualizada.";
+    } catch (error) {
+      message.textContent = error.message || "No se pudieron guardar los cambios.";
+    } finally { button.disabled = false; }
   }
 
   async function uploadGalleryPost() {
@@ -769,6 +810,7 @@
         if (!response.ok) throw new Error(await response.text() || "No se pudieron borrar las fotos.");
       }
       await saveGalleryPosts(galleryPosts.filter((item) => item.id !== id));
+      if (editingGalleryPostId === id) { editingGalleryPostId = ""; $("#admin-gallery-save-edit").classList.add("hidden"); }
     } catch (error) {
       alert(error.message || "No se pudo eliminar la publicación.");
     }
@@ -1378,6 +1420,7 @@
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
   $("#admin-gallery-publish").addEventListener("click", uploadGalleryPost);
+  $("#admin-gallery-save-edit").addEventListener("click", saveGalleryPostEdits);
   $("#gallery-viewer-close").addEventListener("click", closeGalleryPost);
   $("#gallery-viewer").addEventListener("click", (event) => { if (event.target.id === "gallery-viewer") closeGalleryPost(); });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeGalleryPost(); });
