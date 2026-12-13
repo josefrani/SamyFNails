@@ -511,3 +511,5 @@ body{
 #services-screen .welcome-composition .home-service-prompt{margin:0;color:#4a3554;font:600 24px 'Playfair Display',serif;letter-spacing:.1px}
 #services-screen .welcome-composition #connection-note{margin-top:10px;color:#806c8b;font-size:11px}
 @media(max-width:390px){#services-screen .welcome-composition{padding:18px 18px 21px}.welcome-logo{max-height:94px}#services-screen .welcome-composition .home-service-prompt{font-size:22px}}
+
+.client-booking-status{margin:12px 0 0;color:#79578d;font:700 11px 'DM Sans',sans-serif;letter-spacing:.3px}
