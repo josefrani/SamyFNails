@@ -513,3 +513,20 @@ body{
 @media(max-width:390px){#services-screen .welcome-composition{padding:18px 18px 21px}.welcome-logo{max-height:94px}#services-screen .welcome-composition .home-service-prompt{font-size:22px}}
 
 .client-booking-status{margin:12px 0 0;color:#79578d;font:700 11px 'DM Sans',sans-serif;letter-spacing:.3px}
+
+
+/* Turno de la clienta: protagonista al volver a abrir la app — v24 */
+#client-upcoming-card{position:relative;margin:0 0 18px;padding:28px 18px 24px;border:2px solid #fff;background:linear-gradient(145deg,#f0e2f7 0%,#e4d0ef 52%,#f8e5f0 100%);box-shadow:0 15px 34px #65447d30}
+#client-upcoming-card .client-upcoming-eyebrow{font-size:11px;letter-spacing:2.2px;margin-bottom:8px;color:#79558e}
+#client-upcoming-card h2{font-size:clamp(25px,7vw,31px);line-height:1.15;margin:0 0 16px;color:#57366e}
+#client-upcoming-card .client-upcoming-welcome{display:none}
+#client-upcoming-card .client-booking-details{padding:19px 14px 17px;background:#fffdfde8;border:1px solid #fff;box-shadow:0 7px 20px #684b7d18}
+#client-upcoming-card .client-booking-person strong{font-size:22px}
+#client-upcoming-card .client-booking-time{margin:16px 0 13px;padding:16px 10px;border-radius:17px}
+#client-upcoming-card .client-booking-time span{font-size:10px}
+#client-upcoming-card .client-booking-time strong{font-size:clamp(46px,13vw,58px);line-height:1.05}
+#client-upcoming-card .client-booking-date{font-size:clamp(16px,4.5vw,19px);line-height:1.35}
+#client-upcoming-card .client-booking-services{margin:12px 0 0;color:#684b78;font-size:15px;font-weight:700;line-height:1.45}
+#client-upcoming-card .client-booking-status{display:inline-block;margin:14px 0 0;padding:8px 14px;border-radius:999px;background:#f0e7f6;font-size:12px}
+#client-upcoming-card .client-upcoming-closing{font-size:13px;margin-top:17px}
+#services-screen .welcome-composition .home-greeting{display:block;margin:0 0 8px;padding:0;background:transparent;color:#634675;font:700 21px 'DM Sans',sans-serif;border:0;box-shadow:none}
