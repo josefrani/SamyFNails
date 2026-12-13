@@ -510,3 +510,6 @@ body.gallery-open{overflow:hidden}
 .admin-gallery-item span{min-width:0;overflow-wrap:anywhere}
 #admin-gallery h4{margin:20px 0 8px;color:#674d78}
 @media(min-width:560px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery-viewer-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.admin-gallery-actions{display:flex;gap:6px;flex:0 0 auto}
+.admin-gallery-actions .history-archive-button{margin-top:0}
