@@ -532,3 +532,92 @@ body.gallery-open{overflow:hidden}
 .instagram-contact strong{font-size:13px;color:#543968}
 .instagram-contact small{font-size:11px;color:#806b8c;line-height:1.35}
 .instagram-contact-arrow{font-size:27px;color:#8b6ba1}
+
+
+/* Samy FNails — identidad visual refinada */
+:root{
+  color-scheme:light;
+  --sf-ink:#29202b;
+  --sf-plum:#513b59;
+  --sf-lilac:#a78bc0;
+  --sf-rose:#e9b9cf;
+  --sf-cream:#fffaf8;
+}
+html{background:#f8eaf0}
+body{
+  color:var(--sf-ink);
+  background:
+    radial-gradient(ellipse at 12% 4%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 34%),
+    radial-gradient(ellipse at 92% 24%,rgba(221,194,235,.55) 0,rgba(221,194,235,0) 34%),
+    linear-gradient(155deg,#f9e4ec 0%,#f7edf1 46%,#eee5f5 100%);
+  background-attachment:fixed;
+}
+.app-shell{
+  position:relative;
+  padding:18px 20px 32px;
+  isolation:isolate;
+}
+.app-shell:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(rgba(119,82,126,.18) .55px,transparent .55px);
+  background-size:7px 7px;
+}
+.brand{padding:4px 0 10px;justify-content:flex-end}
+.settings-button{
+  border:1px solid rgba(107,76,117,.13)!important;
+  background:rgba(255,255,255,.64)!important;
+  color:#725a7c!important;box-shadow:0 5px 18px rgba(83,56,91,.08);
+  backdrop-filter:blur(12px);
+}
+.welcome-composition{
+  position:relative;text-align:center;margin:0 0 25px;padding:4px 8px 20px;
+}
+.welcome-logo{
+  display:block!important;width:min(100%,330px);height:auto;max-height:340px;
+  object-fit:contain;margin:0 auto 5px;
+  filter:drop-shadow(0 12px 20px rgba(111,76,112,.10));
+}
+.welcome-message{
+  color:#8e6b91;font-size:11px;letter-spacing:1.5px;font-weight:600;
+  margin:10px 0 12px;
+}
+.home-service-prompt{
+  color:#4b384f!important;font-family:'Playfair Display',serif;
+  font-size:24px!important;font-weight:600;letter-spacing:.1px;
+  margin:0!important;
+}
+.services-grid{gap:15px}
+.service-card{
+  min-height:172px;border:1px solid rgba(255,255,255,.78);
+  border-radius:23px;background:#e9d9ec;
+  box-shadow:0 9px 24px rgba(91,65,99,.10),inset 0 1px 0 rgba(255,255,255,.8);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.service-card:active{transform:scale(.985)}
+.service-card.selected,.service-card[aria-pressed="true"]{
+  border:2px solid #9673ad;
+  box-shadow:0 0 0 3px rgba(170,139,190,.18),0 12px 26px rgba(91,65,99,.14);
+}
+.service-card .service-name,.service-card h3{
+  text-shadow:0 2px 12px rgba(34,20,39,.28);
+  letter-spacing:.15px;
+}
+.primary-button{
+  border:0!important;border-radius:17px!important;
+  background:linear-gradient(120deg,#8d6da6,#b48eb9 55%,#cf9bb5)!important;
+  box-shadow:0 9px 22px rgba(118,82,133,.24)!important;
+  letter-spacing:.2px;font-weight:700;
+}
+section,.panel,.modal-content,.admin-card{
+  border-radius:22px;
+}
+input,select,textarea{
+  border-radius:13px!important;border-color:rgba(122,91,132,.20)!important;
+}
+@media(min-width:600px){
+  .app-shell{padding-top:24px}
+  .welcome-logo{width:350px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
