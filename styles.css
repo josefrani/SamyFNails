@@ -524,3 +524,11 @@ body.gallery-open{overflow:hidden}
 .whatsapp-contact small{font-size:11px;color:#806b8c;line-height:1.35}
 .whatsapp-contact-arrow{font-size:27px;color:#8b6ba1}
 .footer-signature{display:flex;align-items:center;justify-content:center;gap:6px;color:#e5d7ed;font-size:11px}
+
+/* Acceso al Instagram oficial del salón */
+.instagram-contact{display:flex;align-items:center;gap:12px;width:100%;max-width:440px;padding:14px 15px;border:1px solid #ffffffb8;border-radius:17px;background:linear-gradient(135deg,#f8eaf2,#eee0f5);color:#624775;text-decoration:none;box-shadow:0 7px 18px #39244a25}
+.instagram-contact-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#f7b34c,#e84c83 55%,#8b55b5);color:#fff;font-size:29px;font-weight:600}
+.instagram-contact>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px;text-align:left}
+.instagram-contact strong{font-size:13px;color:#543968}
+.instagram-contact small{font-size:11px;color:#806b8c;line-height:1.35}
+.instagram-contact-arrow{font-size:27px;color:#8b6ba1}
