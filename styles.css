@@ -621,3 +621,20 @@ input,select,textarea{
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Final priority overrides for the service tiles */
+.services-grid{gap:16px!important}
+.service-card{
+  min-height:168px!important;
+  border:1px solid rgba(255,255,255,.86)!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(235,218,239,.92))!important;
+  box-shadow:0 10px 25px rgba(88,62,98,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  overflow:hidden!important;
+}
+.service-card.selected,.service-card[aria-pressed="true"]{
+  border:2px solid #9a78ad!important;
+  box-shadow:0 0 0 3px rgba(170,139,190,.18),0 12px 26px rgba(91,65,99,.14)!important;
+}
+.service-card img{border-radius:17px!important}
