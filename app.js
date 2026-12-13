@@ -180,7 +180,7 @@
     const greeting = $("#customer-greeting");
     const editButton = $("#customer-edit");
     if (hasProfile) {
-      greeting.textContent = editing ? "" : "¡Hola, " + saved.name.split(" ")[0] + "!";
+      greeting.textContent = editing ? "" : "¡Hola, " + saved.name.split(" ")[0] + "! 💜";
       greeting.classList.toggle("hidden", editing);
       editButton.classList.toggle("hidden", editing);
       fields.classList.toggle("hidden", !editing);
@@ -258,7 +258,7 @@
     }
     const savedCustomer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
     const displayName = booking.name || savedCustomer?.name || "¡Hola!";
-    $("#client-upcoming-greeting").textContent = "¡Hola, " + displayName.split(" ")[0] + "!";
+    $("#client-upcoming-greeting").textContent = "¡Hola, " + displayName.split(" ")[0] + "! 💜";
     $("#client-booking-name").textContent = displayName;
     $("#client-booking-time").textContent = String(booking.startTime || "").slice(0, 5);
     $("#client-booking-date").textContent = new Date(booking.bookingDate + "T12:00:00").toLocaleDateString("es-AR", {
