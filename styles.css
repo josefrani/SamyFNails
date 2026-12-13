@@ -732,3 +732,7 @@ body{color:#17131a!important}
 .gallery-heading h2,
 .gallery-heading>p:last-child{color:#17131a!important}
 #services-screen .service-name{text-shadow:none!important;font-weight:700!important}
+
+
+/* Solo los nombres debajo de los iconos de servicios en negro puro */
+#services-screen .services-grid .service-name{color:#000!important;text-shadow:none!important;font-weight:700!important}
