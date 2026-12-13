@@ -26,6 +26,19 @@
       <div id="services-grid" class="services-grid" aria-live="polite"></div>
       <button id="continue-button" class="primary-button" disabled>Ver horarios</button>
       <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
+      <section id="gallery-section" class="gallery-section hidden" aria-label="Trabajos, promociones y novedades">
+        <div class="gallery-heading"><p class="eyebrow">SAMY F. NAILS</p><h2>Un poquito de inspiración</h2><p>Trabajos, promos y novedades del salón</p></div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </section>
+      <div id="gallery-viewer" class="gallery-viewer hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-viewer-title">
+        <button id="gallery-viewer-close" class="gallery-viewer-close" type="button" aria-label="Cerrar">×</button>
+        <div class="gallery-viewer-content">
+          <p id="gallery-viewer-category" class="eyebrow"></p>
+          <h2 id="gallery-viewer-title"></h2>
+          <p id="gallery-viewer-description"></p>
+          <div id="gallery-viewer-photos" class="gallery-viewer-photos"></div>
+        </div>
+      </div>
     </section>
 
     <section id="calendar-screen" class="screen hidden">
@@ -77,6 +90,7 @@
           <a class="admin-shortcut" href="#admin-notifications"><span class="admin-shortcut-icon">🔔</span><span>Notificaciones</span></a>
           <a class="admin-shortcut" href="#admin-logo"><span class="admin-shortcut-icon">✦</span><span>Logo del salón</span></a>
           <a class="admin-shortcut" href="#admin-promotion"><span class="admin-shortcut-icon">🖼️</span><span>Promoción</span></a>
+          <a class="admin-shortcut" href="#admin-gallery"><span class="admin-shortcut-icon">📸</span><span>Galería</span></a>
           <a class="admin-shortcut" href="#admin-services"><span class="admin-shortcut-icon">💅</span><span>Servicios</span></a>
           <a class="admin-shortcut" href="#admin-hours"><span class="admin-shortcut-icon">🕒</span><span>Horarios</span></a>
           <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
@@ -121,6 +135,25 @@
           <button id="admin-promo-upload" class="primary-button" type="button">Publicar promoción</button>
           <button id="admin-promo-remove" class="admin-link" type="button">Quitar promoción</button>
           <p id="admin-promo-message" class="booking-message" role="status"></p>
+        </div>
+        <div class="admin-section" id="admin-gallery">
+          <h3>Galería, promociones y novedades</h3>
+          <p class="field-hint">Publicá una portada con título y descripción, y agregá varias fotos. Aparecerá al final de la página para que las clientas puedan abrirla y ver la galería completa.</p>
+          <label for="admin-gallery-category">Tipo de publicación</label>
+          <select id="admin-gallery-category"><option value="Trabajo">Trabajo</option><option value="Promoción">Promoción</option><option value="Novedad">Novedad</option></select>
+          <label for="admin-gallery-title">Título</label>
+          <input id="admin-gallery-title" type="text" maxlength="100" placeholder="Ej.: ¡Mirá este cambio!">
+          <label for="admin-gallery-description">Descripción</label>
+          <textarea id="admin-gallery-description" maxlength="500" rows="3" placeholder="Contá brevemente de qué se trata..."></textarea>
+          <label for="admin-gallery-cover">Foto de portada</label>
+          <input id="admin-gallery-cover" type="file" accept="image/jpeg,image/png,image/webp">
+          <label for="admin-gallery-photos">Otras fotos (hasta 8)</label>
+          <input id="admin-gallery-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <p class="field-hint">JPG, PNG o WEBP. Hasta 5 MB por imagen.</p>
+          <button id="admin-gallery-publish" class="primary-button" type="button">Publicar en la galería</button>
+          <p id="admin-gallery-message" class="booking-message" role="status" aria-live="polite"></p>
+          <h4>Publicaciones actuales</h4>
+          <div id="admin-gallery-list"><p class="field-hint">Cargando publicaciones…</p></div>
         </div>
         <div class="admin-section" id="admin-services">
           <h3>Servicios y duración</h3>
