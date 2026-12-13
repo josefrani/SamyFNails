@@ -720,3 +720,15 @@ body{color:#29202b!important}
 .dayname,.daydate,.calendar-legend{color:#49364f!important}
 .booking-form label,.admin-section h3,.admin-heading h2{color:#39283f!important}
 .whatsapp-contact strong,.instagram-contact strong{color:#39283f!important}
+
+
+/* Tipografía negra para mejorar la lectura en la portada */
+:root{color:#17131a!important}
+body{color:#17131a!important}
+#services-screen .welcome-copy .home-greeting,
+#services-screen .welcome-copy .welcome-message,
+#services-screen .home-service-prompt,
+#services-screen .service-name,
+.gallery-heading h2,
+.gallery-heading>p:last-child{color:#17131a!important}
+#services-screen .service-name{text-shadow:none!important;font-weight:700!important}
