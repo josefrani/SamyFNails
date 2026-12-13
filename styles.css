@@ -638,3 +638,71 @@ input,select,textarea{
   box-shadow:0 0 0 3px rgba(170,139,190,.18),0 12px 26px rgba(91,65,99,.14)!important;
 }
 .service-card img{border-radius:17px!important}
+
+
+/* Cabecera compacta: logo a la izquierda, bienvenida a la derecha */
+.app-shell{padding-top:14px!important}
+.brand{
+  position:absolute!important;top:13px;right:15px;z-index:20;
+  width:auto!important;margin:0!important;padding:0!important;
+}
+.settings-button{
+  width:38px;height:38px;border-radius:50%!important;
+  display:grid;place-items:center;font-size:19px;
+  background:rgba(255,255,255,.82)!important;
+  border:1px solid rgba(113,83,129,.18)!important;
+  box-shadow:0 4px 14px rgba(73,49,82,.12)!important;
+}
+#services-screen .welcome-composition{
+  display:grid!important;
+  grid-template-columns:minmax(112px,40%) minmax(0,1fr)!important;
+  align-items:center!important;
+  gap:12px!important;
+  text-align:left!important;
+  min-height:126px;
+  margin:0 -20px 16px!important;
+  padding:24px 54px 18px 17px!important;
+  border-radius:0 0 24px 24px!important;
+  background:linear-gradient(125deg,#f3e4f2 0%,#f9edf0 56%,#eee4f7 100%)!important;
+  border:0!important;
+  box-shadow:0 7px 20px rgba(103,75,112,.08)!important;
+  overflow:visible!important;
+}
+#services-screen .welcome-logo{
+  width:100%!important;max-width:100%!important;
+  max-height:112px!important;height:auto!important;
+  object-fit:contain!important;margin:0!important;
+}
+#services-screen .welcome-copy{
+  min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:7px;
+}
+#services-screen .welcome-copy .home-greeting{
+  display:block!important;margin:0!important;padding:0!important;
+  background:transparent!important;color:#4e3563!important;
+  font:700 clamp(16px,4.5vw,21px) 'DM Sans',sans-serif!important;
+  line-height:1.2!important;text-align:left!important;
+}
+#services-screen .welcome-copy .home-greeting.hidden{display:none!important}
+#services-screen .welcome-copy .welcome-message{
+  margin:0!important;color:#795b88!important;
+  font-size:clamp(11px,3.1vw,14px)!important;
+  line-height:1.35!important;letter-spacing:.1px!important;
+  font-weight:600!important;text-align:left!important;
+}
+#services-screen .home-service-prompt{
+  margin:0 0 13px!important;padding:0 2px!important;
+  color:#4a3554!important;font:600 23px 'Playfair Display',serif!important;
+  text-align:left!important;
+}
+#services-screen #connection-note{grid-column:1/-1;margin:0!important}
+@media(max-width:350px){
+  #services-screen .welcome-composition{grid-template-columns:108px minmax(0,1fr)!important;gap:9px!important;padding-left:12px!important;padding-right:49px!important}
+  #services-screen .welcome-logo{max-height:92px!important}
+  #services-screen .welcome-copy .home-greeting{font-size:15px!important}
+  #services-screen .welcome-copy .welcome-message{font-size:10px!important}
+}
+@media(min-width:600px){
+  #services-screen .welcome-composition{grid-template-columns:150px minmax(0,1fr)!important;min-height:150px;padding-left:24px!important}
+  #services-screen .welcome-logo{max-height:128px!important}
+}
