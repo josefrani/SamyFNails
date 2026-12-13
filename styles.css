@@ -706,3 +706,17 @@ input,select,textarea{
   #services-screen .welcome-composition{grid-template-columns:150px minmax(0,1fr)!important;min-height:150px;padding-left:24px!important}
   #services-screen .welcome-logo{max-height:128px!important}
 }
+
+
+/* Legibilidad: textos oscuros y alto contraste sin cambiar la paleta */
+:root{color:#29202b!important}
+body{color:#29202b!important}
+#services-screen .home-service-prompt{color:#302238!important}
+#services-screen .welcome-copy .home-greeting{color:#302238!important}
+#services-screen .welcome-copy .welcome-message{color:#513b59!important}
+#services-screen .service-name{color:#302238!important;text-shadow:0 1px 2px rgba(255,255,255,.65)!important;font-weight:700!important}
+.gallery-heading h2,.gallery-heading .eyebrow,.gallery-heading>p:last-child{color:#39283f!important}
+.calendar-placeholder h3,.calendar-placeholder p,.slots-title,.field-hint,.booking-message{color:#39283f!important}
+.dayname,.daydate,.calendar-legend{color:#49364f!important}
+.booking-form label,.admin-section h3,.admin-heading h2{color:#39283f!important}
+.whatsapp-contact strong,.instagram-contact strong{color:#39283f!important}
