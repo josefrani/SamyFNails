@@ -4,6 +4,7 @@
   const config = window.SAMY_SUPABASE_CONFIG;
   const CUSTOMER_KEY = "samyFNailsCustomerV1";
   const PROMO_SETTING_ID = "promo_banner";
+  const GALLERY_SETTING_ID = "gallery_posts";
   const LOGO_SETTING_ID = "salon_logo";
   const ARCHIVED_CLIENTS_SETTING_ID = "archived_history_clients";
   let archivedHistoryClients = new Set();
@@ -90,6 +91,7 @@
     }
     $("#connection-note").textContent = "Servicios del salón actualizados.";
     loadPromotion().catch(() => {});
+    loadGallery().catch(() => {});
     loadSalonLogo().catch(() => {});
   }
 
@@ -526,7 +528,7 @@
     await loadServices();
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
-    await Promise.all([loadAdminServices(), loadAdminWeek(), loadAdminBookings()]);
+    await Promise.all([loadAdminServices(), loadAdminWeek(), loadAdminBookings(), loadAdminGallery()]);
     loadPromotion().catch(() => {});
   }
 
@@ -591,6 +593,185 @@
       message.textContent = "Se restauró el logo original.";
     } catch (error) { message.textContent = error.message || "No se pudo restaurar el logo."; }
     finally { button.disabled = false; }
+  }
+
+
+  let galleryPosts = [];
+
+  function renderGallery() {
+    const section = $("#gallery-section");
+    const target = $("#gallery-grid");
+    if (!section || !target) return;
+    target.replaceChildren();
+    if (!galleryPosts.length) { section.classList.add("hidden"); return; }
+    section.classList.remove("hidden");
+    for (const post of galleryPosts) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "gallery-card";
+      const image = document.createElement("img");
+      image.src = post.coverUrl;
+      image.alt = post.title || "Publicación de Samy FNails";
+      image.loading = "lazy";
+      const shade = document.createElement("span");
+      shade.className = "gallery-card-shade";
+      const category = document.createElement("span");
+      category.className = "gallery-category";
+      category.textContent = post.category || "Samy FNails";
+      const title = document.createElement("strong");
+      title.textContent = post.title || "Una novedad para vos";
+      shade.append(category, title);
+      card.append(image, shade);
+      card.addEventListener("click", () => openGalleryPost(post));
+      target.append(card);
+    }
+  }
+
+  async function loadGallery() {
+    const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(GALLERY_SETTING_ID));
+    const posts = rows?.[0]?.value?.posts;
+    galleryPosts = Array.isArray(posts) ? posts.filter((post) => post && post.coverUrl && post.title) : [];
+    renderGallery();
+  }
+
+  function openGalleryPost(post) {
+    $("#gallery-viewer-category").textContent = post.category || "Samy FNails";
+    $("#gallery-viewer-title").textContent = post.title || "";
+    $("#gallery-viewer-description").textContent = post.description || "";
+    const photos = $("#gallery-viewer-photos");
+    photos.replaceChildren();
+    for (const url of [post.coverUrl, ...(Array.isArray(post.photos) ? post.photos : [])]) {
+      const image = document.createElement("img");
+      image.src = url;
+      image.alt = post.title || "Trabajo de Samy FNails";
+      image.loading = "lazy";
+      photos.append(image);
+    }
+    $("#gallery-viewer").classList.remove("hidden");
+    document.body.classList.add("gallery-open");
+  }
+
+  function closeGalleryPost() {
+    $("#gallery-viewer").classList.add("hidden");
+    document.body.classList.remove("gallery-open");
+  }
+
+  async function saveGalleryPosts(posts) {
+    await adminApi("/rest/v1/settings?on_conflict=id", {
+      method: "POST",
+      prefer: "resolution=merge-duplicates,return=minimal",
+      body: { id: GALLERY_SETTING_ID, value: { posts } }
+    });
+    galleryPosts = posts;
+    renderGallery();
+    await loadAdminGallery();
+  }
+
+  async function loadAdminGallery() {
+    const target = $("#admin-gallery-list");
+    if (!target) return;
+    const rows = await adminApi("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(GALLERY_SETTING_ID));
+    const posts = rows?.[0]?.value?.posts;
+    galleryPosts = Array.isArray(posts) ? posts.filter((post) => post && post.coverUrl && post.title) : [];
+    target.replaceChildren();
+    if (!galleryPosts.length) {
+      const empty = document.createElement("p");
+      empty.className = "field-hint";
+      empty.textContent = "Todavía no hay publicaciones.";
+      target.append(empty);
+      return;
+    }
+    for (const post of galleryPosts) {
+      const row = document.createElement("div");
+      row.className = "admin-gallery-item";
+      const label = document.createElement("span");
+      label.textContent = (post.category ? post.category + " · " : "") + post.title;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "history-archive-button";
+      remove.textContent = "Eliminar";
+      remove.addEventListener("click", () => deleteGalleryPost(post.id));
+      row.append(label, remove);
+      target.append(row);
+    }
+  }
+
+  async function uploadGalleryPost() {
+    const category = $("#admin-gallery-category").value;
+    const title = $("#admin-gallery-title").value.trim();
+    const description = $("#admin-gallery-description").value.trim();
+    const cover = $("#admin-gallery-cover").files?.[0];
+    const extraPhotos = Array.from($("#admin-gallery-photos").files || []);
+    const message = $("#admin-gallery-message");
+    const button = $("#admin-gallery-publish");
+    const files = [cover, ...extraPhotos].filter(Boolean);
+    if (!title) { message.textContent = "Escribí un título para la publicación."; return; }
+    if (!cover) { message.textContent = "Elegí una foto de portada."; return; }
+    if (extraPhotos.length > 8) { message.textContent = "Podés agregar hasta 8 fotos además de la portada."; return; }
+    if (files.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+      message.textContent = "Usá imágenes JPG, PNG o WEBP de hasta 5 MB cada una."; return;
+    }
+    button.disabled = true;
+    message.textContent = "Subiendo fotos y publicando…";
+    const uploadedPaths = [];
+    try {
+      const urls = [];
+      for (const file of files) {
+        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const path = "gallery/" + Date.now() + "-" + Math.random().toString(36).slice(2, 9) + "." + extension;
+        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+          method: "POST",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
+          body: file
+        });
+        if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las fotos.");
+        uploadedPaths.push(path);
+        urls.push(config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path);
+      }
+      const posts = [...galleryPosts, {
+        id: "gallery-" + Date.now(),
+        category,
+        title,
+        description,
+        coverUrl: urls[0],
+        coverPath: uploadedPaths[0],
+        photos: urls.slice(1),
+        photoPaths: uploadedPaths.slice(1),
+        createdAt: new Date().toISOString()
+      }];
+      await saveGalleryPosts(posts);
+      $("#admin-gallery-title").value = "";
+      $("#admin-gallery-description").value = "";
+      $("#admin-gallery-cover").value = "";
+      $("#admin-gallery-photos").value = "";
+      message.textContent = "¡Publicación agregada a la galería!";
+    } catch (error) {
+      if (uploadedPaths.length) fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
+        method: "DELETE",
+        headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+        body: JSON.stringify({ prefixes: uploadedPaths })
+      }).catch(() => {});
+      message.textContent = error.message || "No se pudo publicar.";
+    } finally { button.disabled = false; }
+  }
+
+  async function deleteGalleryPost(id) {
+    const post = galleryPosts.find((item) => item.id === id);
+    if (!post || !confirm("¿Eliminar esta publicación de la galería?")) return;
+    const paths = [post.coverPath, ...(post.photoPaths || [])].filter(Boolean);
+    try {
+      if (paths.length) {
+        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
+          method: "DELETE",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ prefixes: paths })
+        });
+        if (!response.ok) throw new Error(await response.text() || "No se pudieron borrar las fotos.");
+      }
+      await saveGalleryPosts(galleryPosts.filter((item) => item.id !== id));
+    } catch (error) {
+      alert(error.message || "No se pudo eliminar la publicación.");
+    }
   }
 
   async function loadPromotion() {
@@ -1196,6 +1377,10 @@
   $("#admin-logo-remove").addEventListener("click", resetSalonLogo);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
+  $("#admin-gallery-publish").addEventListener("click", uploadGalleryPost);
+  $("#gallery-viewer-close").addEventListener("click", closeGalleryPost);
+  $("#gallery-viewer").addEventListener("click", (event) => { if (event.target.id === "gallery-viewer") closeGalleryPost(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeGalleryPost(); });
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
