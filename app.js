@@ -258,7 +258,9 @@
     }
     const savedCustomer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
     const displayName = booking.name || savedCustomer?.name || "¡Hola!";
-    $("#client-upcoming-greeting").textContent = "¡Hola, " + displayName.split(" ")[0] + "! 💜";
+    $("#client-upcoming-greeting").textContent = "Tu próximo turno 💜";
+    $("#customer-greeting").textContent = "¡Hola, " + displayName.split(" ")[0] + "! 💜";
+    $("#customer-greeting").classList.remove("hidden");
     $("#client-booking-name").textContent = displayName;
     $("#client-booking-time").textContent = String(booking.startTime || "").slice(0, 5);
     $("#client-booking-date").textContent = new Date(booking.bookingDate + "T12:00:00").toLocaleDateString("es-AR", {
@@ -267,8 +269,7 @@
     $("#client-booking-services").textContent = booking.serviceLabel || "Tu turno en Samy F. Nails";
     $("#client-booking-status").textContent = booking.status === "pendiente" ? "Turno pendiente" : "Turno confirmado 💜";
     card.classList.remove("hidden");
-    $("#customer-greeting").classList.add("hidden");
-    // La tarjeta del próximo turno acompaña la pantalla: nunca bloquea nuevas reservas.
+    // El turno queda primero; debajo aparece el saludo y luego todos los servicios.
     $("#services-screen .intro").classList.remove("hidden");
     $("#services-grid").classList.remove("hidden");
     $("#continue-button").classList.remove("hidden");
