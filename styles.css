@@ -988,3 +988,12 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 /* Otros turnos de la clienta: aviso secundario y discreto */
 #client-other-bookings{margin:13px 4px 0;color:#765d83;font:500 12px/1.45 'DM Sans',sans-serif;text-align:center;letter-spacing:.1px}
 #client-other-bookings.hidden{display:none}
+
+
+/* Carga manual de turnos desde administración */
+.admin-manual-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.admin-manual-service{display:flex;align-items:center;gap:8px;min-width:0;padding:10px;border:1px solid #e8deef;border-radius:11px;background:#fff;color:#59476a;font-size:13px}
+.admin-manual-service input{width:17px;height:17px;flex:0 0 auto;accent-color:#8d70bd}
+#admin-manual-booking select{width:100%;min-height:44px;border:1px solid #e4dbea;border-radius:12px;padding:10px 12px;background:#fff;color:#59476a;font:14px 'DM Sans',sans-serif}
+#admin-manual-booking .field-hint{margin:7px 0;color:#82768c;font-size:12px;line-height:1.45}
+@media(max-width:380px){.admin-manual-services{grid-template-columns:1fr}}
