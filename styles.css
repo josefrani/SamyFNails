@@ -670,3 +670,59 @@ body{
 }
 .instagram-contact:active{text-decoration:underline}
 
+
+
+/* Encabezado horizontal confirmado: logo a la izquierda, bienvenida a la derecha */
+#services-screen .welcome-top-row{
+  width:100%;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:14px;
+  margin:0 0 14px;
+  text-align:left;
+}
+#services-screen .welcome-top-row .welcome-logo{
+  flex:0 0 104px;
+  width:104px!important;
+  max-width:104px!important;
+  max-height:88px!important;
+  height:auto!important;
+  object-fit:contain!important;
+  margin:0!important;
+}
+#services-screen .welcome-copy{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:7px;
+  text-align:left;
+}
+#services-screen .welcome-copy .home-greeting{
+  margin:0!important;
+  text-align:left!important;
+  font-size:clamp(17px,4.8vw,21px)!important;
+  line-height:1.2!important;
+}
+#services-screen .welcome-copy .welcome-message{
+  margin:0!important;
+  text-align:left!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+  letter-spacing:0!important;
+}
+#services-screen .welcome-composition .client-upcoming-card{
+  margin:0 0 14px!important;
+}
+@media(max-width:360px){
+  #services-screen .welcome-top-row{gap:10px}
+  #services-screen .welcome-top-row .welcome-logo{
+    flex-basis:88px;width:88px!important;max-width:88px!important;max-height:78px!important;
+  }
+  #services-screen .welcome-copy .home-greeting{font-size:17px!important}
+  #services-screen .welcome-copy .welcome-message{font-size:12px!important}
+}
