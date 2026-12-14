@@ -277,6 +277,26 @@
     });
     $("#client-booking-services").textContent = booking.serviceLabel || "Tu turno en Samy F. Nails";
     $("#client-booking-status").textContent = booking.status === "pendiente" ? "Turno pendiente" : "Turno confirmado 💜";
+    const otherBookings = upcoming.slice(1);
+    const otherBookingsNote = $("#client-other-bookings");
+    if (otherBookingsNote) {
+      if (otherBookings.length === 1) {
+        const otherDate = new Date(otherBookings[0].bookingDate + "T12:00:00").toLocaleDateString("es-AR", {
+          weekday: "long", day: "numeric", month: "long"
+        });
+        otherBookingsNote.textContent = "También tenés otro turno para el " + otherDate + ".";
+        otherBookingsNote.classList.remove("hidden");
+      } else if (otherBookings.length > 1) {
+        const dates = otherBookings.map((item) => new Date(item.bookingDate + "T12:00:00").toLocaleDateString("es-AR", {
+          weekday: "long", day: "numeric", month: "long"
+        }));
+        otherBookingsNote.textContent = "También tenés otros turnos: " + dates.slice(0, -1).join(", ") + " y " + dates[dates.length - 1] + ".";
+        otherBookingsNote.classList.remove("hidden");
+      } else {
+        otherBookingsNote.textContent = "";
+        otherBookingsNote.classList.add("hidden");
+      }
+    }
     card.classList.remove("hidden");
     $("#services-screen .intro").classList.remove("hidden");
     $("#services-grid").classList.remove("hidden");
