@@ -997,3 +997,23 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 #admin-manual-booking select{width:100%;min-height:44px;border:1px solid #e4dbea;border-radius:12px;padding:10px 12px;background:#fff;color:#59476a;font:14px 'DM Sans',sans-serif}
 #admin-manual-booking .field-hint{margin:7px 0;color:#82768c;font-size:12px;line-height:1.45}
 @media(max-width:380px){.admin-manual-services{grid-template-columns:1fr}}
+
+
+/* Álbumes de trabajos con portada y visor deslizable */
+#work-gallery.photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+.work-album-card{display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;border:0;border-radius:17px;background:#fff;box-shadow:0 6px 18px #6d52751a;text-align:left;color:#49385d}
+.work-album-card>img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.work-album-caption{display:flex;flex-direction:column;gap:3px;padding:10px 11px 12px}
+.work-album-caption strong{font:700 13px 'DM Sans',sans-serif}
+.work-album-caption small,.admin-work-album-item small{font:12px 'DM Sans',sans-serif;color:#82768c}
+.admin-work-album-item strong{font-size:12px;color:#59476a;line-height:1.35}
+.work-album-modal{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:16px;background:#1c1424ed}
+.work-album-modal.hidden{display:none}
+.work-album-dialog{position:relative;width:min(100%,620px);height:min(88dvh,850px);display:flex;align-items:center;justify-content:center}
+.work-album-image{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.work-album-close,.work-album-prev,.work-album-next{position:absolute;z-index:2;display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff65;border-radius:50%;background:#ffffffeb;color:#553d67;font-size:28px;line-height:1}
+.work-album-close{top:5px;right:5px}
+.work-album-prev{left:4px;top:50%;transform:translateY(-50%)}
+.work-album-next{right:4px;top:50%;transform:translateY(-50%)}
+.work-album-counter{position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;padding:7px 13px;border-radius:99px;background:#21172bbd;color:#fff;font:600 12px 'DM Sans',sans-serif}
+@media(max-width:380px){.work-album-card>img{aspect-ratio:3/4}.work-album-caption{padding:8px}.work-album-caption strong{font-size:12px}}
