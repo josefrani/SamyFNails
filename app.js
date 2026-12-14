@@ -91,8 +91,8 @@
       return;
     }
     $("#connection-note").textContent = "Servicios del salón actualizados.";
-    loadPromotion().catch(() => {});
-    loadSalonLogo().catch(() => {});
+    loadPromotion().catch(() => {});\n    Promise.all([loadAdminGallery("promotions"), loadAdminGallery("works")]).catch(() => {});
+    loadSalonLogo().catch(() => {});\n  Promise.all([loadPublicGallery("promotions"), loadPublicGallery("works")]).catch(() => {});
   }
 
   function isParallel(a, b) {
@@ -814,6 +814,130 @@
     } finally { button.disabled = false; }
   }
 
+
+  const GALLERY_CONFIG = {
+    promotions: { settingId: "promotions_gallery", section: "#promotions-gallery-section", publicTarget: "#promotions-gallery", editor: "#admin-promotions-gallery-editor", input: "#admin-promotions-gallery-files", upload: "#admin-promotions-gallery-upload", message: "#admin-promotions-gallery-message", prefix: "gallery-promo-", title: "promociones" },
+    works: { settingId: "work_gallery", section: "#work-gallery-section", publicTarget: "#work-gallery", editor: "#admin-work-gallery-editor", input: "#admin-work-gallery-files", upload: "#admin-work-gallery-upload", message: "#admin-work-gallery-message", prefix: "gallery-work-", title: "trabajos" }
+  };
+
+  async function readGalleryItems(kind, admin = false) {
+    const configItem = GALLERY_CONFIG[kind];
+    const request = admin ? adminApi : api;
+    const rows = await request("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(configItem.settingId));
+    return Array.isArray(rows?.[0]?.value?.items) ? rows[0].value.items : [];
+  }
+
+  async function loadPublicGallery(kind) {
+    const configItem = GALLERY_CONFIG[kind];
+    const items = await readGalleryItems(kind);
+    const section = $(configItem.section);
+    const target = $(configItem.publicTarget);
+    target.replaceChildren();
+    items.forEach((item, index) => {
+      if (!item?.url) return;
+      const figure = document.createElement("figure");
+      figure.className = "gallery-photo";
+      const image = document.createElement("img");
+      image.src = item.url;
+      image.alt = (kind === "works" ? "Trabajo de uñas de Samy" : "Promoción de Samy F. Nails") + " " + (index + 1);
+      image.loading = "lazy";
+      figure.append(image);
+      target.append(figure);
+    });
+    section.classList.toggle("hidden", !target.childElementCount);
+  }
+
+  async function loadAdminGallery(kind) {
+    const configItem = GALLERY_CONFIG[kind];
+    const items = await readGalleryItems(kind, true);
+    const target = $(configItem.editor);
+    target.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "field-hint";
+      empty.textContent = "Todavía no hay imágenes publicadas.";
+      target.append(empty);
+      return;
+    }
+    items.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "admin-gallery-item";
+      const image = document.createElement("img");
+      image.src = item.url;
+      image.alt = "Imagen " + (index + 1) + " de " + configItem.title;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Quitar";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        const message = $(configItem.message);
+        message.textContent = "Quitando imagen…";
+        try {
+          if (item.path) {
+            const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+              method: "DELETE",
+              headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+              body: JSON.stringify({ prefixes: [item.path] })
+            });
+            if (!response.ok) throw new Error(await response.text() || "No se pudo borrar la imagen.");
+          }
+          const remaining = items.filter((_, itemIndex) => itemIndex !== index);
+          await adminApi("/rest/v1/settings?on_conflict=id", {
+            method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+            body: { id: configItem.settingId, value: { items: remaining } }
+          });
+          await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
+          message.textContent = "Imagen quitada.";
+        } catch (error) {
+          message.textContent = error.message || "No se pudo quitar la imagen.";
+          remove.disabled = false;
+        }
+      });
+      card.append(image, remove);
+      target.append(card);
+    });
+  }
+
+  async function uploadGalleryImages(kind) {
+    const configItem = GALLERY_CONFIG[kind];
+    const input = $(configItem.input);
+    const files = [...(input.files || [])];
+    const button = $(configItem.upload);
+    const message = $(configItem.message);
+    if (!files.length) { message.textContent = "Elegí una o más imágenes primero."; return; }
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (files.some(file => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024)) {
+      message.textContent = "Cada imagen debe ser JPG, PNG o WEBP de hasta 5 MB.";
+      return;
+    }
+    button.disabled = true;
+    message.textContent = "Subiendo imágenes…";
+    try {
+      const items = await readGalleryItems(kind, true);
+      const added = [];
+      for (const file of files) {
+        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const path = configItem.prefix + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
+        const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+          method: "POST",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
+          body: file
+        });
+        if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las imágenes.");
+        added.push({ path, url: config.url.replace(/\\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path });
+      }
+      await adminApi("/rest/v1/settings?on_conflict=id", {
+        method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+        body: { id: configItem.settingId, value: { items: [...items, ...added] } }
+      });
+      input.value = "";
+      await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
+      message.textContent = added.length + (added.length === 1 ? " imagen publicada." : " imágenes publicadas.");
+    } catch (error) {
+      message.textContent = error.message || "No se pudieron publicar las imágenes.";
+    } finally { button.disabled = false; }
+  }
+
   async function loadAdminServices() {
     const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active,image_path,image_url&order=name.asc");
     const target = $("#admin-services-editor");
@@ -1189,7 +1313,7 @@
   $("#admin-logo-upload").addEventListener("click", uploadSalonLogo);
   $("#admin-logo-remove").addEventListener("click", resetSalonLogo);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
-  $("#admin-promo-remove").addEventListener("click", removePromotion);
+  $("#admin-promo-remove").addEventListener("click", removePromotion);\n  $("#admin-promotions-gallery-upload").addEventListener("click", () => uploadGalleryImages("promotions"));\n  $("#admin-work-gallery-upload").addEventListener("click", () => uploadGalleryImages("works"));
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
