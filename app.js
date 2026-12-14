@@ -248,6 +248,16 @@
     const legacy = localStorage.getItem("samyFNailsUpcomingBookingV1");
     if (legacy) localStorage.removeItem("samyFNailsUpcomingBookingV1");
     const booking = upcoming[0] || null;
+    const savedCustomer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
+    const displayName = booking?.name || savedCustomer?.name || "";
+    const greeting = $("#customer-greeting");
+    if (displayName) {
+      greeting.textContent = "¡Hola, " + displayName.trim().split(/\\s+/)[0] + "! 💜";
+      greeting.classList.remove("hidden");
+    } else {
+      greeting.textContent = "";
+      greeting.classList.add("hidden");
+    }
     if (!booking) {
       card.classList.add("hidden");
       $("#services-screen .intro").classList.remove("hidden");
@@ -256,11 +266,7 @@
       $("#promo-banner").classList.remove("hidden");
       return;
     }
-    const savedCustomer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
-    const displayName = booking.name || savedCustomer?.name || "¡Hola!";
     $("#client-upcoming-greeting").textContent = "Tu próximo turno 💜";
-    $("#customer-greeting").textContent = "¡Hola, " + displayName.split(" ")[0] + "! 💜";
-    $("#customer-greeting").classList.remove("hidden");
     $("#client-booking-name").textContent = displayName;
     $("#client-booking-time").textContent = String(booking.startTime || "").slice(0, 5);
     $("#client-booking-date").textContent = new Date(booking.bookingDate + "T12:00:00").toLocaleDateString("es-AR", {
@@ -269,7 +275,6 @@
     $("#client-booking-services").textContent = booking.serviceLabel || "Tu turno en Samy F. Nails";
     $("#client-booking-status").textContent = booking.status === "pendiente" ? "Turno pendiente" : "Turno confirmado 💜";
     card.classList.remove("hidden");
-    // El turno queda primero; debajo aparece el saludo y luego todos los servicios.
     $("#services-screen .intro").classList.remove("hidden");
     $("#services-grid").classList.remove("hidden");
     $("#continue-button").classList.remove("hidden");
@@ -278,37 +283,66 @@
 
   async function loadClientBookingFromServer() {
     const customer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
-    if (!customer?.phone) return;
+    if (!customer?.phone || !customer?.name) return;
     const bookings = readClientBookings();
     const candidates = bookings
       .filter((booking) => booking.bookingId && !clientBookingIsPast(booking))
       .sort((a, b) => (String(a.bookingDate) + String(a.startTime)).localeCompare(String(b.bookingDate) + String(b.startTime)));
-    if (!candidates.length) return;
 
-    const localBooking = candidates[0];
+    if (candidates.length) {
+      const localBooking = candidates[0];
+      try {
+        const known = await api("/rest/v1/rpc/samy_get_client_booking", {
+          method: "POST",
+          body: {
+            p_booking_id: String(localBooking.bookingId),
+            p_client_phone: customer.phone
+          }
+        });
+        if (known?.id) {
+          const updated = bookings.filter((item) => item.bookingId !== localBooking.bookingId);
+          updated.push({
+            ...localBooking,
+            bookingId: known.id,
+            name: known.name || localBooking.name || customer.name,
+            bookingDate: known.bookingDate,
+            startTime: known.startTime,
+            serviceLabel: known.serviceLabel || localBooking.serviceLabel,
+            status: known.status
+          });
+          localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(updated));
+          renderClientUpcomingBooking();
+          return;
+        }
+      } catch (error) {
+        console.warn("No se pudo actualizar el turno guardado; se buscará por datos de clienta.", error);
+      }
+    }
+
     try {
-      const booking = await api("/rest/v1/rpc/samy_get_client_booking", {
+      const booking = await api("/rest/v1/rpc/samy_get_client_upcoming_booking", {
         method: "POST",
         body: {
-          p_booking_id: String(localBooking.bookingId),
-          p_client_phone: customer.phone
+          p_client_phone: customer.phone,
+          p_client_name: customer.name
         }
       });
-      if (!booking || !booking.id) return;
-      const updated = bookings.filter((item) => item.bookingId !== localBooking.bookingId);
-      updated.push({
-        ...localBooking,
-        bookingId: booking.id,
-        name: booking.name || localBooking.name || customer.name,
+      if (!booking?.id) return;
+      const recovered = {
+        bookingId: String(booking.id),
+        name: booking.name || customer.name,
         bookingDate: booking.bookingDate,
         startTime: booking.startTime,
-        serviceLabel: booking.serviceLabel || localBooking.serviceLabel,
-        status: booking.status
-      });
+        serviceLabel: booking.serviceLabel || "Tu turno en Samy F. Nails",
+        status: booking.status || "confirmado",
+        savedAt: Date.now()
+      };
+      const updated = bookings.filter((item) => String(item.bookingId || "") !== String(booking.id));
+      updated.push(recovered);
       localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(updated));
       renderClientUpcomingBooking();
     } catch (error) {
-      console.warn("No se pudo actualizar el próximo turno:", error);
+      console.warn("No se pudo recuperar el próximo turno por teléfono:", error);
     }
   }
 
@@ -316,7 +350,7 @@
   let bookingInProgress = false;
   function weekMonday(offset) {
     const d = new Date(); const day = d.getDay();
-    d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day) + offset * 7);
+    d.setDate(d.getDate() + (day === 0 ? 1 : 1 - day) + offset * 7);
     d.setHours(12,0,0,0); return d;
   }
   async function loadWeek() {
