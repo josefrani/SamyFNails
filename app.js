@@ -874,7 +874,7 @@
         message.textContent = "Quitando imagen…";
         try {
           if (item.path) {
-            const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+            const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
               method: "DELETE",
               headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
               body: JSON.stringify({ prefixes: [item.path] })
@@ -918,13 +918,13 @@
       for (const file of files) {
         const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
         const path = configItem.prefix + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
-        const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
           method: "POST",
           headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
           body: file
         });
         if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las imágenes.");
-        added.push({ path, url: config.url.replace(/\\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path });
+        added.push({ path, url: config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path });
       }
       await adminApi("/rest/v1/settings?on_conflict=id", {
         method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
