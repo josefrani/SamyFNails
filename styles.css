@@ -530,3 +530,21 @@ body{
 #client-upcoming-card .client-booking-status{display:inline-block;margin:14px 0 0;padding:8px 14px;border-radius:999px;background:#f0e7f6;font-size:12px}
 #client-upcoming-card .client-upcoming-closing{font-size:13px;margin-top:17px}
 #services-screen .welcome-composition .home-greeting{display:block;margin:0 0 8px;padding:0;background:transparent;color:#634675;font:700 21px 'DM Sans',sans-serif;border:0;box-shadow:none}
+
+/* Orden de bienvenida y turno: saludo primero, reserva después */
+#services-screen .home-service-prompt-after-booking{
+  margin:0 0 16px;
+  color:#654875;
+  text-align:center;
+  font:600 24px 'Playfair Display',serif;
+  text-shadow:0 1px 5px #ffffff80;
+}
+#services-screen .welcome-composition .home-greeting{
+  display:block;
+  margin:0 0 8px;
+  padding:0;
+  color:#634675;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
