@@ -869,31 +869,164 @@
     return Array.isArray(rows?.[0]?.value?.items) ? rows[0].value.items : [];
   }
 
+  async function readWorkAlbums(admin = false) {
+    const rows = await (admin ? adminApi : api)("/rest/v1/settings?select=value&id=eq.work_gallery");
+    const items = Array.isArray(rows?.[0]?.value?.items) ? rows[0].value.items : [];
+    if (!items.length || items[0]?.photos) return items;
+    // Compatibilidad: las fotos publicadas con la galería anterior quedan reunidas en un álbum.
+    const legacy = items.filter(item => item?.url);
+    return legacy.length ? [{ id: "legacy-work-album", title: "Mis trabajos", cover: legacy[0], photos: legacy }] : [];
+  }
+
+  let workAlbumModal = null;
+  let workAlbumPhotos = [];
+  let workAlbumIndex = 0;
+
+  function ensureWorkAlbumModal() {
+    if (workAlbumModal) return workAlbumModal;
+    const modal = document.createElement("div");
+    modal.className = "work-album-modal hidden";
+    modal.innerHTML = '<div class="work-album-dialog" role="dialog" aria-modal="true" aria-label="Galería de trabajos"><button class="work-album-close" type="button" aria-label="Cerrar">×</button><button class="work-album-prev" type="button" aria-label="Foto anterior">‹</button><img class="work-album-image" alt="Trabajo de Samy"><button class="work-album-next" type="button" aria-label="Foto siguiente">›</button><p class="work-album-counter"></p></div>';
+    document.body.append(modal);
+    modal.addEventListener("click", event => { if (event.target === modal || event.target.closest(".work-album-close")) modal.classList.add("hidden"); });
+    modal.querySelector(".work-album-prev").addEventListener("click", () => showWorkAlbumPhoto(workAlbumIndex - 1));
+    modal.querySelector(".work-album-next").addEventListener("click", () => showWorkAlbumPhoto(workAlbumIndex + 1));
+    document.addEventListener("keydown", event => {
+      if (modal.classList.contains("hidden")) return;
+      if (event.key === "Escape") modal.classList.add("hidden");
+      if (event.key === "ArrowLeft") showWorkAlbumPhoto(workAlbumIndex - 1);
+      if (event.key === "ArrowRight") showWorkAlbumPhoto(workAlbumIndex + 1);
+    });
+    let touchX = 0;
+    modal.addEventListener("touchstart", event => { touchX = event.changedTouches[0]?.clientX || 0; }, {passive:true});
+    modal.addEventListener("touchend", event => {
+      const delta = (event.changedTouches[0]?.clientX || touchX) - touchX;
+      if (Math.abs(delta) > 45) showWorkAlbumPhoto(workAlbumIndex + (delta < 0 ? 1 : -1));
+    }, {passive:true});
+    workAlbumModal = modal;
+    return modal;
+  }
+
+  function showWorkAlbumPhoto(index) {
+    if (!workAlbumPhotos.length) return;
+    workAlbumIndex = (index + workAlbumPhotos.length) % workAlbumPhotos.length;
+    const modal = ensureWorkAlbumModal();
+    modal.querySelector(".work-album-image").src = workAlbumPhotos[workAlbumIndex].url;
+    modal.querySelector(".work-album-counter").textContent = (workAlbumIndex + 1) + " / " + workAlbumPhotos.length;
+    modal.querySelector(".work-album-prev").hidden = workAlbumPhotos.length < 2;
+    modal.querySelector(".work-album-next").hidden = workAlbumPhotos.length < 2;
+  }
+
+  function openWorkAlbum(album) {
+    workAlbumPhotos = (album.photos || []).filter(photo => photo?.url);
+    if (!workAlbumPhotos.length && album.cover?.url) workAlbumPhotos = [album.cover];
+    if (!workAlbumPhotos.length) return;
+    showWorkAlbumPhoto(0);
+    ensureWorkAlbumModal().classList.remove("hidden");
+  }
+
   async function loadPublicGallery(kind) {
     const configItem = GALLERY_CONFIG[kind];
-    const items = await readGalleryItems(kind);
     const section = $(configItem.section);
     const target = $(configItem.publicTarget);
     target.replaceChildren();
-    items.forEach((item, index) => {
-      if (!item?.url) return;
-      const figure = document.createElement("figure");
-      figure.className = "gallery-photo";
-      const image = document.createElement("img");
-      image.src = item.url;
-      image.alt = (kind === "works" ? "Trabajo de uñas de Samy" : "Promoción de Samy F. Nails") + " " + (index + 1);
-      image.loading = "lazy";
-      figure.append(image);
-      target.append(figure);
-    });
+    if (kind === "works") {
+      const albums = await readWorkAlbums();
+      albums.forEach(album => {
+        if (!album?.cover?.url) return;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "work-album-card";
+        const image = document.createElement("img");
+        image.src = album.cover.url;
+        image.alt = "Portada del álbum " + (album.title || "Mis trabajos");
+        image.loading = "lazy";
+        const caption = document.createElement("span");
+        caption.className = "work-album-caption";
+        const title = document.createElement("strong");
+        title.textContent = album.title || "Mis trabajos";
+        const count = document.createElement("small");
+        count.textContent = (album.photos || []).length + ((album.photos || []).length === 1 ? " foto" : " fotos");
+        caption.append(title, count);
+        card.append(image, caption);
+        card.addEventListener("click", () => openWorkAlbum(album));
+        target.append(card);
+      });
+    } else {
+      const items = await readGalleryItems(kind);
+      items.forEach((item, index) => {
+        if (!item?.url) return;
+        const figure = document.createElement("figure");
+        figure.className = "gallery-photo";
+        const image = document.createElement("img");
+        image.src = item.url;
+        image.alt = "Promoción de Samy F. Nails " + (index + 1);
+        image.loading = "lazy";
+        figure.append(image);
+        target.append(figure);
+      });
+    }
     section.classList.toggle("hidden", !target.childElementCount);
   }
 
   async function loadAdminGallery(kind) {
     const configItem = GALLERY_CONFIG[kind];
-    const items = await readGalleryItems(kind, true);
     const target = $(configItem.editor);
     target.replaceChildren();
+    if (kind === "works") {
+      const albums = await readWorkAlbums(true);
+      if (!albums.length) {
+        const empty = document.createElement("p");
+        empty.className = "field-hint";
+        empty.textContent = "Todavía no hay álbumes publicados.";
+        target.append(empty);
+        return;
+      }
+      albums.forEach((album, index) => {
+        const card = document.createElement("div");
+        card.className = "admin-gallery-item admin-work-album-item";
+        const image = document.createElement("img");
+        image.src = album.cover?.url || "";
+        image.alt = "Portada de " + (album.title || "Mis trabajos");
+        const heading = document.createElement("strong");
+        heading.textContent = album.title || "Mis trabajos";
+        const count = document.createElement("small");
+        count.textContent = (album.photos || []).length + " fotos";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Quitar álbum";
+        remove.addEventListener("click", async () => {
+          remove.disabled = true;
+          const message = $(configItem.message);
+          message.textContent = "Quitando álbum…";
+          try {
+            const paths = [...new Set([album.cover?.path, ...(album.photos || []).map(photo => photo.path)].filter(Boolean))];
+            if (paths.length) {
+              const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
+                method: "DELETE",
+                headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+                body: JSON.stringify({ prefixes: paths })
+              });
+              if (!response.ok) throw new Error(await response.text() || "No se pudieron borrar las fotos.");
+            }
+            const remaining = albums.filter((_, albumIndex) => albumIndex !== index);
+            await adminApi("/rest/v1/settings?on_conflict=id", {
+              method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+              body: { id: "work_gallery", value: { items: remaining } }
+            });
+            await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
+            message.textContent = "Álbum quitado.";
+          } catch (error) {
+            message.textContent = error.message || "No se pudo quitar el álbum.";
+            remove.disabled = false;
+          }
+        });
+        card.append(image, heading, count, remove);
+        target.append(card);
+      });
+      return;
+    }
+    const items = await readGalleryItems(kind, true);
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "field-hint";
@@ -938,6 +1071,66 @@
       card.append(image, remove);
       target.append(card);
     });
+  }
+
+  async function uploadWorkAlbum() {
+    const titleInput = $("#admin-work-gallery-title");
+    const coverInput = $("#admin-work-gallery-cover");
+    const photosInput = $("#admin-work-gallery-files");
+    const button = $("#admin-work-gallery-upload");
+    const message = $("#admin-work-gallery-message");
+    const title = titleInput.value.trim();
+    const coverFile = coverInput.files?.[0];
+    const files = [...(photosInput.files || [])];
+    const selected = [coverFile, ...files].filter(Boolean);
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!title) { message.textContent = "Escribí un título para el álbum."; return; }
+    if (!coverFile) { message.textContent = "Elegí una foto principal para la portada."; return; }
+    if (!files.length) { message.textContent = "Elegí al menos una foto para el álbum."; return; }
+    if (selected.some(file => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024)) {
+      message.textContent = "Cada imagen debe ser JPG, PNG o WEBP de hasta 5 MB.";
+      return;
+    }
+    button.disabled = true;
+    message.textContent = "Publicando álbum…";
+    const uploadedPaths = [];
+    try {
+      const uploadOne = async (file) => {
+        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const path = "gallery-work-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
+        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+          method: "POST",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
+          body: file
+        });
+        if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las imágenes.");
+        uploadedPaths.push(path);
+        return { path, url: config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path };
+      };
+      const cover = await uploadOne(coverFile);
+      const photos = [];
+      for (const file of files) photos.push(await uploadOne(file));
+      const albums = await readWorkAlbums(true);
+      albums.unshift({ id: "work-" + Date.now(), title, cover, photos });
+      await adminApi("/rest/v1/settings?on_conflict=id", {
+        method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+        body: { id: "work_gallery", value: { items: albums } }
+      });
+      titleInput.value = "";
+      coverInput.value = "";
+      photosInput.value = "";
+      await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
+      message.textContent = "Álbum publicado correctamente.";
+    } catch (error) {
+      message.textContent = error.message || "No se pudo publicar el álbum.";
+      if (uploadedPaths.length) {
+        fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
+          method: "DELETE",
+          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ prefixes: uploadedPaths })
+        }).catch(() => {});
+      }
+    } finally { button.disabled = false; }
   }
 
   async function uploadGalleryImages(kind) {
@@ -1506,16 +1699,15 @@
   }));
   $("#admin-manual-create").addEventListener("click", createManualBooking);
   $("#admin-add-service").addEventListener("click", createAdminService);
-  $("#admin-push-enable").addEventListener("click", enableAdminPush);
   $("#admin-logo-upload").addEventListener("click", uploadSalonLogo);
   $("#admin-logo-remove").addEventListener("click", resetSalonLogo);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
   $("#admin-promotions-gallery-upload").addEventListener("click", () => uploadGalleryImages("promotions"));
-  $("#admin-work-gallery-upload").addEventListener("click", () => uploadGalleryImages("works"));
+  $("#admin-work-gallery-upload").addEventListener("click", uploadWorkAlbum);
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=22").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=23").catch(() => {}));
   }
 
   dateInput.min = localDateString();
