@@ -114,8 +114,14 @@
         <p id="admin-login-message" class="booking-message" role="status"></p>
       </div>
       <div id="admin-content" class="hidden">
+        <div class="admin-section" id="admin-upcoming">
+          <h3>Próximos turnos</h3>
+          <p class="field-hint">Acá solo aparecen los turnos pendientes o confirmados que todavía no pasaron.</p>
+          <div id="admin-bookings"><p class="field-hint">Cargando turnos…</p></div>
+        </div>
         <p class="admin-menu-hint">¿Qué querés configurar?</p>
         <nav class="admin-shortcuts" aria-label="Secciones de administración">
+          <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
           <a class="admin-shortcut" href="#admin-notifications"><span class="admin-shortcut-icon">🔔</span><span>Notificaciones</span></a>
           <a class="admin-shortcut" href="#admin-logo"><span class="admin-shortcut-icon">✦</span><span>Logo del salón</span></a>
           <a class="admin-shortcut" href="#admin-promotion"><span class="admin-shortcut-icon">🖼️</span><span>Promoción</span></a>
@@ -123,7 +129,6 @@
           <a class="admin-shortcut" href="#admin-work-gallery"><span class="admin-shortcut-icon">💅</span><span>Galería de trabajos</span></a>
           <a class="admin-shortcut" href="#admin-services"><span class="admin-shortcut-icon">💅</span><span>Servicios</span></a>
           <a class="admin-shortcut" href="#admin-hours"><span class="admin-shortcut-icon">🕒</span><span>Horarios</span></a>
-          <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
           <a class="admin-shortcut" href="#admin-history"><span class="admin-shortcut-icon">👥</span><span>Historial</span></a>
         </nav>
 
@@ -165,11 +170,7 @@
           <div id="admin-work-gallery-editor" class="admin-gallery-editor"></div>
           <p id="admin-work-gallery-message" class="booking-message" role="status"></p>
         </div>
-        <div class="admin-section" id="admin-upcoming">
-          <h3>Próximos turnos</h3>
-          <p class="field-hint">Acá solo aparecen los turnos pendientes o confirmados que todavía no pasaron.</p>
-          <div id="admin-bookings"><p class="field-hint">Cargando turnos…</p></div>
-        </div>
+
         <div class="admin-section" id="admin-services">
           <h3>Servicios y duración</h3>
           <p class="field-hint">Podés cambiar nombres, duración, activar o pausar servicios y subir fotos JPG, PNG o WEBP de hasta 5 MB. El margen de 30 minutos se suma automáticamente una sola vez.</p>
