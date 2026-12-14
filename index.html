@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0d8e9">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=31">
+  <link rel="stylesheet" href="./styles.css?v=32">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -17,8 +17,13 @@
 
     <section id="services-screen" class="screen">
       <section class="intro welcome-composition" aria-label="Bienvenida a Samy FNails">
-        <img id="salon-logo" class="salon-logo welcome-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy FNails" onerror="this.style.display='none'">
-        <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
+        <div class="welcome-top-row">
+          <img id="salon-logo" class="salon-logo welcome-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy FNails" onerror="this.style.display='none'">
+          <div class="welcome-copy">
+            <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
+            <p class="eyebrow welcome-message home-welcome-after-booking">¡Qué lindo es tenerte por acá!</p>
+          </div>
+        </div>
         <section id="client-upcoming-card" class="client-upcoming-card hidden" aria-live="polite">
           <p class="client-upcoming-eyebrow">TU PRÓXIMO MOMENTO ES PARA VOS</p>
           <h2 id="client-upcoming-greeting">Tu próximo turno 💜</h2>
@@ -31,7 +36,6 @@
           </div>
           <p class="client-upcoming-closing">¡Nos vemos pronto! Gracias por elegir Samy F. Nails. ✨</p>
         </section>
-        <p class="eyebrow welcome-message home-welcome-after-booking">¡Qué lindo es tenerte por acá!</p>
         <p class="home-service-prompt-after-booking">Elegí tu servicio</p>
         <p id="connection-note" class="hidden" aria-live="polite">Conectando con el salón…</p>
       </section>
