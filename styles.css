@@ -983,3 +983,8 @@ footer .footer-contacts svg{width:18px;height:18px;flex:0 0 18px}
 footer .footer-contacts .instagram-contact{color:#684b78;background:#fff;border:1px solid #e7d9ed;box-shadow:0 4px 12px #39244a12}
 footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1px solid #25d366;box-shadow:0 4px 12px #39244a18}
 @media(max-width:340px){footer .footer-contacts{gap:7px}footer .footer-contacts a{padding:7px 8px;font-size:10px}}
+
+
+/* Otros turnos de la clienta: aviso secundario y discreto */
+#client-other-bookings{margin:13px 4px 0;color:#765d83;font:500 12px/1.45 'DM Sans',sans-serif;text-align:center;letter-spacing:.1px}
+#client-other-bookings.hidden{display:none}
