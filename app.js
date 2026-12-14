@@ -91,10 +91,6 @@
       return;
     }
     $("#connection-note").textContent = "Servicios del salón actualizados.";
-    loadPromotion().catch(() => {});
-    Promise.all([loadAdminGallery("promotions"), loadAdminGallery("works")]).catch(() => {});
-    loadSalonLogo().catch(() => {});
-    Promise.all([loadPublicGallery("promotions"), loadPublicGallery("works")]).catch(() => {});
   }
 
   function isParallel(a, b) {
@@ -1328,6 +1324,8 @@
   renderClientUpcomingBooking();
   loadClientBookingFromServer();
   loadSalonLogo().catch(() => {});
+  loadPromotion().catch(() => {});
+  Promise.all([loadPublicGallery("promotions"), loadPublicGallery("works")]).catch((error) => console.warn("No se pudieron cargar las galerías públicas:", error));
   loadServices().catch((error) => {
     $("#connection-note").textContent = error.message || "No pudimos conectar con el salón.";
   });
