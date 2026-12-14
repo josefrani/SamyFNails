@@ -605,3 +605,68 @@ body{
 #services-screen .home-welcome-after-booking{
   color:#654875!important;
 }
+
+/* Portada unificada — v31: todos los textos dentro del mismo fondo lila */
+#services-screen .welcome-composition{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  margin:0 -20px 18px!important;
+  padding:16px 18px 20px!important;
+  border:0!important;
+  border-radius:0 0 22px 22px!important;
+  background:#e9d9f0!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  text-align:center!important;
+}
+#services-screen .welcome-composition:before,
+#services-screen .welcome-composition:after{content:none!important;display:none!important}
+#services-screen .welcome-logo{
+  display:block!important;
+  width:auto!important;
+  max-width:min(42%,132px)!important;
+  max-height:68px!important;
+  object-fit:contain!important;
+  margin:0 auto 9px!important;
+  filter:none!important;
+}
+#services-screen .welcome-composition .home-greeting{
+  display:block!important;
+  margin:0 0 9px!important;
+  padding:0!important;
+  color:#493653!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  font:700 20px/1.25 'DM Sans',sans-serif!important;
+}
+#services-screen .welcome-composition .home-welcome-after-booking{
+  display:block!important;
+  margin:0 0 8px!important;
+  color:#654875!important;
+  font:600 15px/1.35 'DM Sans',sans-serif!important;
+}
+#services-screen .welcome-composition .home-service-prompt-after-booking{
+  margin:0!important;
+  color:#493653!important;
+  font:600 23px/1.25 'Playfair Display',serif!important;
+  text-shadow:none!important;
+}
+#services-screen .welcome-composition .client-upcoming-card{
+  width:100%!important;
+  margin:4px 0 14px!important;
+}
+#services-screen .welcome-composition #connection-note{margin-top:10px!important}
+.instagram-contact{
+  display:inline-block;
+  margin:10px auto 0;
+  color:#684b78;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+}
+.instagram-contact:active{text-decoration:underline}
+
