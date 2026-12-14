@@ -1017,3 +1017,14 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 .work-album-next{right:4px;top:50%;transform:translateY(-50%)}
 .work-album-counter{position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;padding:7px 13px;border-radius:99px;background:#21172bbd;color:#fff;font:600 12px 'DM Sans',sans-serif}
 @media(max-width:380px){.work-album-card>img{aspect-ratio:3/4}.work-album-caption{padding:8px}.work-album-caption strong{font-size:12px}}
+
+
+/* Edición de álbumes de trabajos */
+.admin-work-album-item{gap:10px}
+.work-album-add-label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#654b80}
+.work-album-add-label input{width:100%;max-width:100%;font-size:12px}
+.admin-work-album-item>button{font-size:12px;padding:10px}
+.work-album-photo-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.work-album-photo-item{display:flex;min-width:0;flex-direction:column;gap:5px}
+.work-album-photo-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.work-album-photo-item button{font-size:10px;padding:7px 2px}
