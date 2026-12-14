@@ -749,3 +749,87 @@ body{
 @media(max-width:360px){
   #services-screen .welcome-top-row{padding:14px 11px!important}
 }
+
+
+/* Opción 3 corregida: composición horizontal integrada, sin una franja independiente */
+#services-screen .welcome-composition{
+  background:#e9d9f0!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0 0 22px 22px!important;
+  box-shadow:none!important;
+  padding:18px 18px 20px!important;
+}
+#services-screen .welcome-top-row{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  gap:14px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  text-align:left!important;
+}
+#services-screen .welcome-top-row .welcome-logo{
+  flex:0 0 108px!important;
+  width:108px!important;
+  max-width:108px!important;
+  max-height:96px!important;
+  height:auto!important;
+  margin:0!important;
+  object-fit:contain!important;
+  filter:none!important;
+}
+#services-screen .welcome-copy{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:8px!important;
+  text-align:left!important;
+}
+#services-screen .welcome-copy .home-greeting{
+  margin:0!important;
+  padding:0!important;
+  color:#493653!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  text-align:left!important;
+  font:700 clamp(17px,4.8vw,21px)/1.2 'DM Sans',sans-serif!important;
+}
+#services-screen .welcome-copy .welcome-message{
+  margin:0!important;
+  color:#654875!important;
+  text-align:left!important;
+  font:600 clamp(12px,3.4vw,15px)/1.35 'DM Sans',sans-serif!important;
+  letter-spacing:0!important;
+  text-shadow:none!important;
+}
+#services-screen .welcome-composition .home-service-prompt-after-booking{
+  margin:16px 0 0!important;
+  color:#493653!important;
+  text-align:center!important;
+  font:600 23px/1.25 'Playfair Display',serif!important;
+  text-shadow:none!important;
+}
+#services-screen .welcome-composition .client-upcoming-card{
+  margin:14px 0 0!important;
+}
+@media(max-width:360px){
+  #services-screen .welcome-composition{padding:15px 14px 18px!important}
+  #services-screen .welcome-top-row{gap:10px!important}
+  #services-screen .welcome-top-row .welcome-logo{
+    flex-basis:88px!important;width:88px!important;max-width:88px!important;max-height:80px!important;
+  }
+  #services-screen .welcome-copy .home-greeting{font-size:17px!important}
+  #services-screen .welcome-copy .welcome-message{font-size:12px!important}
+  #services-screen .welcome-composition .home-service-prompt-after-booking{font-size:21px!important}
+}
