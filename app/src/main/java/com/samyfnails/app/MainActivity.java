@@ -52,7 +52,8 @@ public class MainActivity extends Activity {
                 intent.setType("image/*");
                 intent.putExtra(Intent.EXTRA_MIME_TYPES,
                         new String[]{"image/jpeg", "image/png", "image/webp"});
-                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,\n                        params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
+                        params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
 
                 try {
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
