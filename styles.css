@@ -575,3 +575,33 @@ body{
 
 /* Bienvenida debajo del turno destacado, para priorizar la reserva */
 .home-welcome-after-booking{display:block;margin:0 0 14px;color:#79578d;text-align:center;font:600 14px 'DM Sans',sans-serif;letter-spacing:.2px}
+
+
+/* Corrección de legibilidad y jerarquía de portada — v30 */
+#services-screen .welcome-composition{
+  padding:14px 18px 16px!important;
+  margin-bottom:14px!important;
+  border-radius:0 0 22px 22px!important;
+}
+#services-screen .welcome-logo{
+  max-width:min(58%,190px)!important;
+  max-height:82px!important;
+  margin:0 auto 8px!important;
+}
+#services-screen .welcome-composition .home-greeting{
+  margin:0!important;
+  color:#493653!important;
+  font-size:20px!important;
+  line-height:1.25!important;
+}
+#services-screen .services-grid .service-name{
+  color:#382842!important;
+  text-shadow:0 1px 2px #ffffffb8!important;
+  font-weight:700!important;
+}
+#services-screen .services-grid .service-card.selected .service-name{
+  color:#382842!important;
+}
+#services-screen .home-welcome-after-booking{
+  color:#654875!important;
+}
