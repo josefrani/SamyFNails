@@ -4,16 +4,6 @@
   const config = window.SAMY_SUPABASE_CONFIG;
   const CUSTOMER_KEY = "samyFNailsCustomerV1";
 
-  // Bienvenida inicial breve (2 segundos); luego queda la portada principal.
-  try {
-    const splashCustomer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
-    const splashName = String(splashCustomer?.name || "").trim().split(/\s+/)[0];
-    const splashGreeting = document.querySelector("#welcome-splash-greeting");
-    if (splashGreeting) splashGreeting.textContent = splashName ? "¡Hola, " + splashName + "! 💜" : "¡Qué lindo es tenerte por acá!";
-  } catch {}
-  window.setTimeout(() => {
-    document.querySelector("#welcome-splash")?.classList.add("welcome-splash-hidden");
-  }, 2000);
   const CLIENT_BOOKING_KEY = "samyFNailsUpcomingBookingsV2";
   const PROMO_SETTING_ID = "promo_banner";
   const LOGO_SETTING_ID = "salon_logo";
