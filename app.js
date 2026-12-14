@@ -333,8 +333,10 @@
         }
       });
       if (!booking?.id) {
-        const remaining = bookings.filter((item) => String(item.bookingId || "") !== String(candidates[0]?.bookingId || ""));
-        localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(remaining));
+        // Supabase no encontró ningún turno activo para esta clienta.
+        // Vaciar todas las copias locales evita resucitar reservas canceladas.
+        localStorage.removeItem(CLIENT_BOOKING_KEY);
+        localStorage.removeItem("samyFNailsUpcomingBookingV1");
         renderClientUpcomingBooking();
         return;
       }
@@ -359,6 +361,10 @@
       renderClientUpcomingBooking();
     } catch (error) {
       console.warn("No se pudo recuperar el próximo turno por teléfono:", error);
+      // Ante una consulta fallida no mostrar datos locales que podrían estar cancelados.
+      localStorage.removeItem(CLIENT_BOOKING_KEY);
+      localStorage.removeItem("samyFNailsUpcomingBookingV1");
+      renderClientUpcomingBooking();
     }
   }
 
@@ -1338,7 +1344,6 @@
 
   dateInput.min = localDateString();
   restoreCustomer();
-  renderClientUpcomingBooking();
   loadClientBookingFromServer();
   loadSalonLogo().catch(() => {});
   loadPromotion().catch(() => {});
