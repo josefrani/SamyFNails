@@ -91,8 +91,10 @@
       return;
     }
     $("#connection-note").textContent = "Servicios del salón actualizados.";
-    loadPromotion().catch(() => {});\n    Promise.all([loadAdminGallery("promotions"), loadAdminGallery("works")]).catch(() => {});
-    loadSalonLogo().catch(() => {});\n  Promise.all([loadPublicGallery("promotions"), loadPublicGallery("works")]).catch(() => {});
+    loadPromotion().catch(() => {});
+    Promise.all([loadAdminGallery("promotions"), loadAdminGallery("works")]).catch(() => {});
+    loadSalonLogo().catch(() => {});
+    Promise.all([loadPublicGallery("promotions"), loadPublicGallery("works")]).catch(() => {});
   }
 
   function isParallel(a, b) {
@@ -1313,7 +1315,9 @@
   $("#admin-logo-upload").addEventListener("click", uploadSalonLogo);
   $("#admin-logo-remove").addEventListener("click", resetSalonLogo);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
-  $("#admin-promo-remove").addEventListener("click", removePromotion);\n  $("#admin-promotions-gallery-upload").addEventListener("click", () => uploadGalleryImages("promotions"));\n  $("#admin-work-gallery-upload").addEventListener("click", () => uploadGalleryImages("works"));
+  $("#admin-promo-remove").addEventListener("click", removePromotion);
+  $("#admin-promotions-gallery-upload").addEventListener("click", () => uploadGalleryImages("promotions"));
+  $("#admin-work-gallery-upload").addEventListener("click", () => uploadGalleryImages("works"));
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
