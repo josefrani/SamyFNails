@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0d8e9">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=30">
+  <link rel="stylesheet" href="./styles.css?v=31">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -19,23 +19,22 @@
       <section class="intro welcome-composition" aria-label="Bienvenida a Samy FNails">
         <img id="salon-logo" class="salon-logo welcome-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy FNails" onerror="this.style.display='none'">
         <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
+        <section id="client-upcoming-card" class="client-upcoming-card hidden" aria-live="polite">
+          <p class="client-upcoming-eyebrow">TU PRÓXIMO MOMENTO ES PARA VOS</p>
+          <h2 id="client-upcoming-greeting">Tu próximo turno 💜</h2>
+          <div class="client-booking-details">
+            <div class="client-booking-person"><span>RESERVADO PARA</span><strong id="client-booking-name"></strong></div>
+            <div class="client-booking-time"><span>TE ESPERO A LAS</span><strong id="client-booking-time"></strong></div>
+            <p id="client-booking-date" class="client-booking-date"></p>
+            <p id="client-booking-services" class="client-booking-services"></p>
+            <p id="client-booking-status" class="client-booking-status">Turno confirmado 💜</p>
+          </div>
+          <p class="client-upcoming-closing">¡Nos vemos pronto! Gracias por elegir Samy F. Nails. ✨</p>
+        </section>
+        <p class="eyebrow welcome-message home-welcome-after-booking">¡Qué lindo es tenerte por acá!</p>
+        <p class="home-service-prompt-after-booking">Elegí tu servicio</p>
         <p id="connection-note" class="hidden" aria-live="polite">Conectando con el salón…</p>
       </section>
-      <section id="client-upcoming-card" class="client-upcoming-card hidden" aria-live="polite">
-        <p class="client-upcoming-eyebrow">TU PRÓXIMO MOMENTO ES PARA VOS</p>
-        <h2 id="client-upcoming-greeting">Tu próximo turno 💜</h2>
-        <p class="client-upcoming-welcome">¡Qué lindo es tenerte por acá!</p>
-        <div class="client-booking-details">
-          <div class="client-booking-person"><span>RESERVADO PARA</span><strong id="client-booking-name"></strong></div>
-          <div class="client-booking-time"><span>TE ESPERO A LAS</span><strong id="client-booking-time"></strong></div>
-          <p id="client-booking-date" class="client-booking-date"></p>
-          <p id="client-booking-services" class="client-booking-services"></p>
-          <p id="client-booking-status" class="client-booking-status">Turno confirmado 💜</p>
-        </div>
-        <p class="client-upcoming-closing">¡Nos vemos pronto! Gracias por elegir Samy F. Nails. ✨</p>
-      </section>
-      <p class="eyebrow welcome-message home-welcome-after-booking">¡Qué lindo es tenerte por acá!</p>
-      <p class="home-service-prompt-after-booking">Elegí tu servicio</p>
       <div id="services-grid" class="services-grid" aria-live="polite"></div>
       <button id="continue-button" class="primary-button" disabled>Ver horarios</button>
       <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
@@ -72,6 +71,7 @@
 
     <footer>
       <span class="footer-heart">♥</span> Un mimo para vos
+      <a class="instagram-contact" href="https://www.instagram.com/samy.fnails/" target="_blank" rel="noopener noreferrer" aria-label="Seguir a Samy F. Nails en Instagram">Instagram · @samy.fnails</a>
       <a class="whatsapp-contact" href="https://wa.me/5493442515161" target="_blank" rel="noopener noreferrer" aria-label="Chatear con Samy por WhatsApp">
         <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <circle cx="16" cy="16" r="15" fill="currentColor"/>
