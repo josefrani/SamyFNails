@@ -252,7 +252,7 @@
     const displayName = booking?.name || savedCustomer?.name || "";
     const greeting = $("#customer-greeting");
     if (displayName) {
-      greeting.textContent = "¡Hola, " + displayName.trim().split(/\\s+/)[0] + "! 💜";
+      greeting.textContent = "¡Hola, " + displayName.trim().split(/\s+/)[0] + "! 💜";
       greeting.classList.remove("hidden");
     } else {
       greeting.textContent = "";
