@@ -223,6 +223,10 @@
     return appointment <= new Date();
   }
 
+  function clientBookingIsActive(booking) {
+    return ["pendiente", "confirmado"].includes(String(booking?.status || "").toLowerCase());
+  }
+
   function readClientBookings() {
     try {
       const stored = JSON.parse(localStorage.getItem(CLIENT_BOOKING_KEY) || "null");
@@ -241,7 +245,7 @@
     const card = $("#client-upcoming-card");
     if (!card) return;
     const upcoming = readClientBookings()
-      .filter((booking) => !clientBookingIsPast(booking))
+      .filter((booking) => clientBookingIsActive(booking) && !clientBookingIsPast(booking))
       .sort((a, b) => (String(a.bookingDate) + String(a.startTime)).localeCompare(String(b.bookingDate) + String(b.startTime)));
     localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(upcoming));
     const legacy = localStorage.getItem("samyFNailsUpcomingBookingV1");
@@ -285,7 +289,7 @@
     if (!customer?.phone || !customer?.name) return;
     const bookings = readClientBookings();
     const candidates = bookings
-      .filter((booking) => booking.bookingId && !clientBookingIsPast(booking))
+      .filter((booking) => booking.bookingId && clientBookingIsActive(booking) && !clientBookingIsPast(booking))
       .sort((a, b) => (String(a.bookingDate) + String(a.startTime)).localeCompare(String(b.bookingDate) + String(b.startTime)));
 
     if (candidates.length) {
@@ -299,16 +303,18 @@
           }
         });
         if (known?.id) {
-          const updated = bookings.filter((item) => item.bookingId !== localBooking.bookingId);
-          updated.push({
-            ...localBooking,
-            bookingId: known.id,
-            name: known.name || localBooking.name || customer.name,
-            bookingDate: known.bookingDate,
-            startTime: known.startTime,
-            serviceLabel: known.serviceLabel || localBooking.serviceLabel,
-            status: known.status
-          });
+          const updated = bookings.filter((item) => String(item.bookingId) !== String(localBooking.bookingId));
+          if (clientBookingIsActive(known)) {
+            updated.push({
+              ...localBooking,
+              bookingId: known.id,
+              name: known.name || localBooking.name || customer.name,
+              bookingDate: known.bookingDate,
+              startTime: known.startTime,
+              serviceLabel: known.serviceLabel || localBooking.serviceLabel,
+              status: known.status
+            });
+          }
           localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(updated));
           renderClientUpcomingBooking();
           return;
@@ -326,7 +332,18 @@
           p_client_name: customer.name
         }
       });
-      if (!booking?.id) return;
+      if (!booking?.id) {
+        const remaining = bookings.filter((item) => String(item.bookingId || "") !== String(candidates[0]?.bookingId || ""));
+        localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(remaining));
+        renderClientUpcomingBooking();
+        return;
+      }
+      if (!clientBookingIsActive(booking)) {
+        const activeBookings = bookings.filter((item) => String(item.bookingId || "") !== String(booking.id) && clientBookingIsActive(item));
+        localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(activeBookings));
+        renderClientUpcomingBooking();
+        return;
+      }
       const recovered = {
         bookingId: String(booking.id),
         name: booking.name || customer.name,
