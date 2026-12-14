@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0d8e9">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=34">
+  <link rel="stylesheet" href="./styles.css?v=35">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -41,7 +41,15 @@
       </section>
       <div id="services-grid" class="services-grid" aria-live="polite"></div>
       <button id="continue-button" class="primary-button" disabled>Ver horarios</button>
-      <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
+      <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción destacada del salón"><img id="promo-image" alt="Promoción destacada de Samy F. Nails"></section>
+      <section id="promotions-gallery-section" class="photo-gallery-section hidden" aria-label="Galería de promociones">
+        <div class="gallery-heading"><p class="eyebrow">NOVEDADES DEL SALÓN</p><h2>Promociones</h2><p>Ofertas y propuestas especiales para vos.</p></div>
+        <div id="promotions-gallery" class="photo-gallery"></div>
+      </section>
+      <section id="work-gallery-section" class="photo-gallery-section hidden" aria-label="Galería de trabajos">
+        <div class="gallery-heading"><p class="eyebrow">INSPIRACIÓN</p><h2>Mis trabajos</h2><p>Un poquito de lo que hacemos en Samy F. Nails.</p></div>
+        <div id="work-gallery" class="photo-gallery"></div>
+      </section>
     </section>
 
     <section id="calendar-screen" class="screen hidden">
@@ -102,6 +110,8 @@
           <a class="admin-shortcut" href="#admin-notifications"><span class="admin-shortcut-icon">🔔</span><span>Notificaciones</span></a>
           <a class="admin-shortcut" href="#admin-logo"><span class="admin-shortcut-icon">✦</span><span>Logo del salón</span></a>
           <a class="admin-shortcut" href="#admin-promotion"><span class="admin-shortcut-icon">🖼️</span><span>Promoción</span></a>
+          <a class="admin-shortcut" href="#admin-promotions-gallery"><span class="admin-shortcut-icon">✨</span><span>Galería de promociones</span></a>
+          <a class="admin-shortcut" href="#admin-work-gallery"><span class="admin-shortcut-icon">💅</span><span>Galería de trabajos</span></a>
           <a class="admin-shortcut" href="#admin-services"><span class="admin-shortcut-icon">💅</span><span>Servicios</span></a>
           <a class="admin-shortcut" href="#admin-hours"><span class="admin-shortcut-icon">🕒</span><span>Horarios</span></a>
           <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
@@ -129,6 +139,22 @@
           <button id="admin-promo-upload" class="primary-button" type="button">Publicar promoción</button>
           <button id="admin-promo-remove" class="admin-link" type="button">Quitar promoción</button>
           <p id="admin-promo-message" class="booking-message" role="status"></p>
+        </div>
+        <div class="admin-section" id="admin-promotions-gallery">
+          <h3>Galería de promociones</h3>
+          <p class="field-hint">Agregá varias imágenes JPG, PNG o WEBP de hasta 5 MB cada una. Podés publicar y quitar imágenes cuando quieras.</p>
+          <input id="admin-promotions-gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <button id="admin-promotions-gallery-upload" class="primary-button" type="button">Agregar a promociones</button>
+          <div id="admin-promotions-gallery-editor" class="admin-gallery-editor"></div>
+          <p id="admin-promotions-gallery-message" class="booking-message" role="status"></p>
+        </div>
+        <div class="admin-section" id="admin-work-gallery">
+          <h3>Galería de trabajos</h3>
+          <p class="field-hint">Subí fotos de los trabajos de Samy. Podés seleccionar varias imágenes JPG, PNG o WEBP de hasta 5 MB cada una.</p>
+          <input id="admin-work-gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <button id="admin-work-gallery-upload" class="primary-button" type="button">Agregar fotos de trabajos</button>
+          <div id="admin-work-gallery-editor" class="admin-gallery-editor"></div>
+          <p id="admin-work-gallery-message" class="booking-message" role="status"></p>
         </div>
         <div class="admin-section" id="admin-services">
           <h3>Servicios y duración</h3>
@@ -169,6 +195,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=29" defer></script>
+  <script src="./app.js?v=30" defer></script>
 </body>
 </html>
