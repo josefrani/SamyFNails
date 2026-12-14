@@ -1194,6 +1194,18 @@
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
 
+  // Pantalla breve de bienvenida antes de mostrar la aplicación.
+  try {
+    const savedCustomer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
+    const firstName = String(savedCustomer?.name || "").trim().split(/\s+/)[0];
+    $("#welcome-splash-greeting").textContent = firstName ? "¡Hola, " + firstName + "! 💜" : "¡Bienvenida a Samy F. Nails! 💜";
+  } catch {
+    $("#welcome-splash-greeting").textContent = "¡Bienvenida a Samy F. Nails! 💜";
+  }
+  window.setTimeout(() => {
+    $("#welcome-splash")?.classList.add("welcome-splash-hidden");
+  }, 2200);
+
   dateInput.min = localDateString();
   restoreCustomer();
   renderClientUpcomingBooking();
