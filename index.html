@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0d8e9">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=24">
+  <link rel="stylesheet" href="./styles.css?v=25">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -16,6 +16,12 @@
     </header>
 
     <section id="services-screen" class="screen">
+      <section class="intro welcome-composition" aria-label="Bienvenida a Samy FNails">
+        <img id="salon-logo" class="salon-logo welcome-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy FNails" onerror="this.style.display='none'">
+        <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
+        <p class="eyebrow welcome-message">¡Qué lindo es tenerte por acá!</p>
+        <p id="connection-note" class="hidden" aria-live="polite">Conectando con el salón…</p>
+      </section>
       <section id="client-upcoming-card" class="client-upcoming-card hidden" aria-live="polite">
         <p class="client-upcoming-eyebrow">TU PRÓXIMO MOMENTO ES PARA VOS</p>
         <h2 id="client-upcoming-greeting">Tu próximo turno 💜</h2>
@@ -29,13 +35,7 @@
         </div>
         <p class="client-upcoming-closing">¡Nos vemos pronto! Gracias por elegir Samy F. Nails. ✨</p>
       </section>
-      <section class="intro welcome-composition" aria-label="Bienvenida a Samy FNails">
-        <img id="salon-logo" class="salon-logo welcome-logo" src="https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png" alt="Logo de Samy FNails" onerror="this.style.display='none'">
-        <p id="customer-greeting" class="customer-greeting home-greeting hidden" aria-live="polite"></p>
-        <p class="eyebrow welcome-message">¡Qué lindo es tenerte por acá!</p>
-        <p class="home-service-prompt">Elegí tu servicio</p>
-        <p id="connection-note" class="hidden" aria-live="polite">Conectando con el salón…</p>
-      </section>
+      <p class="home-service-prompt-after-booking">Elegí tu servicio</p>
       <div id="services-grid" class="services-grid" aria-live="polite"></div>
       <button id="continue-button" class="primary-button" disabled>Ver horarios</button>
       <section id="promo-banner" class="promo-banner hidden" aria-label="Promoción del salón"><img id="promo-image" alt="Promoción de Samy F. Nails"></section>
@@ -165,6 +165,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=24" defer></script>
+  <script src="./app.js?v=25" defer></script>
 </body>
 </html>
