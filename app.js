@@ -986,13 +986,13 @@
     for (const file of files) {
       const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       const path = "gallery-work-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
-      const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
+      const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
         method: "POST",
         headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
         body: file
       });
       if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las imágenes.");
-      uploaded.push({ path, url: config.url.replace(/\\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path });
+      uploaded.push({ path, url: config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path });
     }
     return uploaded;
   }
@@ -1050,7 +1050,7 @@
             await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
             message.textContent = uploaded.length + (uploaded.length === 1 ? " foto agregada." : " fotos agregadas.");
           } catch (error) {
-            if (uploaded.length) fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+            if (uploaded.length) fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
               method: "DELETE",
               headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
               body: JSON.stringify({ prefixes: uploaded.map(item => item.path) })
@@ -1083,7 +1083,7 @@
                 : item);
               await saveWorkAlbums(updated);
               if (photo.path) {
-                const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+                const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
                   method: "DELETE",
                   headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
                   body: JSON.stringify({ prefixes: [photo.path] })
@@ -1114,7 +1114,7 @@
             await saveWorkAlbums(remaining);
             const paths = [...new Set([album.cover?.path, ...photos.map(photo => photo.path)].filter(Boolean))];
             if (paths.length) {
-              const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+              const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
                 method: "DELETE",
                 headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
                 body: JSON.stringify({ prefixes: paths })
@@ -1156,7 +1156,7 @@
         message.textContent = "Quitando imagen…";
         try {
           if (item.path) {
-            const response = await fetch(config.url.replace(/\\/$/, "") + "/storage/v1/object/samy-promotions", {
+            const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
               method: "DELETE",
               headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
               body: JSON.stringify({ prefixes: [item.path] })
