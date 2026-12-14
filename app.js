@@ -1339,7 +1339,7 @@
   $("#admin-work-gallery-upload").addEventListener("click", () => uploadGalleryImages("works"));
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=21").catch(() => {}));
   }
 
   dateInput.min = localDateString();
