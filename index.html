@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0d8e9">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=35">
+  <link rel="stylesheet" href="./styles.css?v=36">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -123,6 +123,7 @@
         <p class="admin-menu-hint">¿Qué querés configurar?</p>
         <nav class="admin-shortcuts" aria-label="Secciones de administración">
           <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
+          <a class="admin-shortcut" href="#admin-manual-booking"><span class="admin-shortcut-icon">➕</span><span>Cargar turno manual</span></a>
           <a class="admin-shortcut" href="#admin-notifications"><span class="admin-shortcut-icon">🔔</span><span>Notificaciones</span></a>
           <a class="admin-shortcut" href="#admin-logo"><span class="admin-shortcut-icon">✦</span><span>Logo del salón</span></a>
           <a class="admin-shortcut" href="#admin-promotion"><span class="admin-shortcut-icon">🖼️</span><span>Promoción</span></a>
@@ -133,6 +134,23 @@
           <a class="admin-shortcut" href="#admin-history"><span class="admin-shortcut-icon">👥</span><span>Historial</span></a>
         </nav>
 
+        <div class="admin-section" id="admin-manual-booking">
+          <h3>Cargar turno manual</h3>
+          <p class="field-hint">Para los turnos que te piden por WhatsApp, teléfono o personalmente. Al guardarlo queda confirmado y bloquea ese horario para las reservas desde la app.</p>
+          <label for="admin-manual-name">Nombre y apellido</label>
+          <input id="admin-manual-name" type="text" maxlength="200" autocomplete="name" placeholder="Nombre de la clienta">
+          <label for="admin-manual-phone">Teléfono</label>
+          <input id="admin-manual-phone" type="tel" maxlength="80" autocomplete="tel" placeholder="WhatsApp de la clienta">
+          <label for="admin-manual-date">Fecha del turno</label>
+          <input id="admin-manual-date" type="date">
+          <label>Servicio</label>
+          <div id="admin-manual-services" class="admin-manual-services"><p class="field-hint">Cargando servicios…</p></div>
+          <p id="admin-manual-duration" class="field-hint">Elegí uno o más servicios.</p>
+          <label for="admin-manual-time">Horario disponible</label>
+          <select id="admin-manual-time"><option value="">Primero elegí fecha y servicio</option></select>
+          <button id="admin-manual-create" class="primary-button" type="button">Guardar turno manual</button>
+          <p id="admin-manual-message" class="booking-message" role="status" aria-live="polite"></p>
+        </div>
         <div class="admin-section" id="admin-notifications">
           <h3>Notificaciones de Samy</h3>
           <p class="field-hint">Activá los avisos en este celular para recibir notificaciones de nuevos turnos y cancelaciones, incluso con la app cerrada.</p>
@@ -206,6 +224,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=35" defer></script>
+  <script src="./app.js?v=36" defer></script>
 </body>
 </html>
