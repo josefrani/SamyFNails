@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0d8e9">
   <meta name="description" content="Reservá tu turno en Samy F. Nails.">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=36">
+  <link rel="stylesheet" href="./styles.css?v=37">
   <title>Samy F. Nails</title>
 </head>
 <body>
@@ -124,7 +124,6 @@
         <nav class="admin-shortcuts" aria-label="Secciones de administración">
           <a class="admin-shortcut" href="#admin-upcoming"><span class="admin-shortcut-icon">📅</span><span>Próximos turnos</span></a>
           <a class="admin-shortcut" href="#admin-manual-booking"><span class="admin-shortcut-icon">➕</span><span>Cargar turno manual</span></a>
-          <a class="admin-shortcut" href="#admin-notifications"><span class="admin-shortcut-icon">🔔</span><span>Notificaciones</span></a>
           <a class="admin-shortcut" href="#admin-logo"><span class="admin-shortcut-icon">✦</span><span>Logo del salón</span></a>
           <a class="admin-shortcut" href="#admin-promotion"><span class="admin-shortcut-icon">🖼️</span><span>Promoción</span></a>
           <a class="admin-shortcut" href="#admin-promotions-gallery"><span class="admin-shortcut-icon">✨</span><span>Galería de promociones</span></a>
@@ -150,12 +149,6 @@
           <select id="admin-manual-time"><option value="">Primero elegí fecha y servicio</option></select>
           <button id="admin-manual-create" class="primary-button" type="button">Guardar turno manual</button>
           <p id="admin-manual-message" class="booking-message" role="status" aria-live="polite"></p>
-        </div>
-        <div class="admin-section" id="admin-notifications">
-          <h3>Notificaciones de Samy</h3>
-          <p class="field-hint">Activá los avisos en este celular para recibir notificaciones de nuevos turnos y cancelaciones, incluso con la app cerrada.</p>
-          <button id="admin-push-enable" class="primary-button" type="button">Activar notificaciones en este dispositivo</button>
-          <p id="admin-push-message" class="booking-message" role="status" aria-live="polite"></p>
         </div>
         <div class="admin-section" id="admin-logo">
           <h3>Logo del salón</h3>
@@ -183,9 +176,14 @@
         </div>
         <div class="admin-section" id="admin-work-gallery">
           <h3>Galería de trabajos</h3>
-          <p class="field-hint">Subí fotos de los trabajos de Samy. Podés seleccionar varias imágenes JPG, PNG o WEBP de hasta 5 MB cada una.</p>
+          <p class="field-hint">Creá un álbum con un título, una foto de portada y todas las fotos que quieras mostrar dentro. Cada álbum se publica por separado.</p>
+          <label for="admin-work-gallery-title">Título del álbum</label>
+          <input id="admin-work-gallery-title" type="text" maxlength="80" placeholder="Ej.: Hoy vino María">
+          <label for="admin-work-gallery-cover">Foto principal / portada</label>
+          <input id="admin-work-gallery-cover" type="file" accept="image/jpeg,image/png,image/webp">
+          <label for="admin-work-gallery-files">Fotos del álbum (podés elegir varias)</label>
           <input id="admin-work-gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-          <button id="admin-work-gallery-upload" class="primary-button" type="button">Agregar fotos de trabajos</button>
+          <button id="admin-work-gallery-upload" class="primary-button" type="button">Publicar álbum</button>
           <div id="admin-work-gallery-editor" class="admin-gallery-editor"></div>
           <p id="admin-work-gallery-message" class="booking-message" role="status"></p>
         </div>
@@ -224,6 +222,6 @@
   </section>
   </main>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=36" defer></script>
+  <script src="./app.js?v=37" defer></script>
 </body>
 </html>
