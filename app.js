@@ -1022,10 +1022,10 @@
       const allPhotos = album.cover?.url ? [album.cover, ...photos.filter(photo => photo.url !== album.cover.url)] : photos;
       const cover = document.createElement("img");
       cover.className = "admin-album-cover";
-      if (album.cover?.url) cover.src = album.cover.url;
-      else if (allPhotos[0]?.url) cover.src = allPhotos[0].url;
+      const coverUrl = album.cover?.url || allPhotos[0]?.url || "";
+      if (coverUrl) cover.src = coverUrl;
       cover.alt = "Portada de " + heading.textContent;
-      if (!cover.src) cover.hidden = true;
+      cover.hidden = !coverUrl;
       const count = document.createElement("small");
       count.textContent = allPhotos.length + (allPhotos.length === 1 ? " foto" : " fotos");
       const addLabel = document.createElement("label");
