@@ -1121,3 +1121,27 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
   .photo-gallery .work-album-card{flex-basis:40%!important;min-width:40%!important;max-width:40%!important}
   .work-album-dialog{height:88dvh}
 }
+
+
+/* Acceso de administración integrado y discreto en el recuadro de bienvenida */
+#services-screen .welcome-composition{position:relative}
+#services-screen .welcome-composition .welcome-admin-button{
+  position:absolute;
+  top:9px;
+  right:12px;
+  z-index:3;
+  width:25px;
+  height:25px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffffa8;
+  border-radius:50%;
+  background:#ffffff70;
+  color:#80658f;
+  font:14px 'DM Sans',sans-serif;
+  box-shadow:0 2px 7px #76558f12;
+  backdrop-filter:none;
+  opacity:.78;
+}
+#services-screen .welcome-composition .welcome-admin-button:active{transform:scale(.93)}
