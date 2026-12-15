@@ -704,7 +704,10 @@
     await loadServices();
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
-    await Promise.all([loadAdminServices(), loadAdminWeek(), loadAdminBookings()]);
+    await Promise.all([
+      loadAdminServices(), loadAdminWeek(), loadAdminBookings(),
+      loadAdminGallery("promotions"), loadAdminGallery("works")
+    ]);
     loadPromotion().catch(() => {});
   }
 
