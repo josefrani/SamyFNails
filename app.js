@@ -307,14 +307,15 @@
   async function loadClientBookingFromServer() {
     const customer = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "null");
     if (!customer?.phone || !customer?.name) return;
-    const bookings = readClientBookings();
-    const candidates = bookings
-      .filter((booking) => booking.bookingId && clientBookingIsActive(booking) && !clientBookingIsPast(booking))
-      .sort((a, b) => (String(a.bookingDate) + String(a.startTime)).localeCompare(String(b.bookingDate) + String(b.startTime)));
 
-    if (candidates.length) {
-      const localBooking = candidates[0];
-      try {
+    // Verificar individualmente cada turno local: puede haber varios y Samy
+    // puede haber cancelado cualquiera de ellos desde Administración.
+    const storedBookings = readClientBookings()
+      .filter((booking) => booking.bookingId && clientBookingIsActive(booking) && !clientBookingIsPast(booking));
+    const verifiedBookings = [];
+
+    try {
+      const checks = await Promise.all(storedBookings.map(async (localBooking) => {
         const known = await api("/rest/v1/rpc/samy_get_client_booking", {
           method: "POST",
           body: {
@@ -322,66 +323,51 @@
             p_client_phone: customer.phone
           }
         });
-        if (known?.id) {
-          const updated = bookings.filter((item) => String(item.bookingId) !== String(localBooking.bookingId));
-          if (clientBookingIsActive(known)) {
-            updated.push({
-              ...localBooking,
-              bookingId: known.id,
-              name: known.name || localBooking.name || customer.name,
-              bookingDate: known.bookingDate,
-              startTime: known.startTime,
-              serviceLabel: known.serviceLabel || localBooking.serviceLabel,
-              status: known.status
-            });
-          }
-          localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(updated));
-          renderClientUpcomingBooking();
-          return;
-        }
-      } catch (error) {
-        console.warn("No se pudo actualizar el turno guardado; se buscará por datos de clienta.", error);
-      }
-    }
+        if (!known?.id || !clientBookingIsActive(known)) return null;
+        return {
+          ...localBooking,
+          bookingId: String(known.id),
+          name: known.name || localBooking.name || customer.name,
+          bookingDate: known.bookingDate,
+          startTime: known.startTime,
+          serviceLabel: known.serviceLabel || localBooking.serviceLabel,
+          status: known.status
+        };
+      }));
+      verifiedBookings.push(...checks.filter(Boolean));
 
-    try {
-      const booking = await api("/rest/v1/rpc/samy_get_client_upcoming_booking", {
+      // Recuperar también un turno activo que todavía no esté guardado en este dispositivo.
+      const upcoming = await api("/rest/v1/rpc/samy_get_client_upcoming_booking", {
         method: "POST",
         body: {
           p_client_phone: customer.phone,
           p_client_name: customer.name
         }
       });
-      if (!booking?.id) {
-        // Supabase no encontró ningún turno activo para esta clienta.
-        // Vaciar todas las copias locales evita resucitar reservas canceladas.
-        localStorage.removeItem(CLIENT_BOOKING_KEY);
-        localStorage.removeItem("samyFNailsUpcomingBookingV1");
-        renderClientUpcomingBooking();
-        return;
+      if (upcoming?.id && clientBookingIsActive(upcoming)) {
+        const id = String(upcoming.id);
+        const existingIndex = verifiedBookings.findIndex((item) => String(item.bookingId) === id);
+        const recovered = {
+          ...(existingIndex >= 0 ? verifiedBookings[existingIndex] : {}),
+          bookingId: id,
+          name: upcoming.name || customer.name,
+          bookingDate: upcoming.bookingDate,
+          startTime: upcoming.startTime,
+          serviceLabel: upcoming.serviceLabel || "Tu turno en Samy F. Nails",
+          status: upcoming.status || "confirmado",
+          savedAt: Date.now()
+        };
+        if (existingIndex >= 0) verifiedBookings[existingIndex] = recovered;
+        else verifiedBookings.push(recovered);
       }
-      if (!clientBookingIsActive(booking)) {
-        const activeBookings = bookings.filter((item) => String(item.bookingId || "") !== String(booking.id) && clientBookingIsActive(item));
-        localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(activeBookings));
-        renderClientUpcomingBooking();
-        return;
-      }
-      const recovered = {
-        bookingId: String(booking.id),
-        name: booking.name || customer.name,
-        bookingDate: booking.bookingDate,
-        startTime: booking.startTime,
-        serviceLabel: booking.serviceLabel || "Tu turno en Samy F. Nails",
-        status: booking.status || "confirmado",
-        savedAt: Date.now()
-      };
-      const updated = bookings.filter((item) => String(item.bookingId || "") !== String(booking.id));
-      updated.push(recovered);
-      localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(updated));
+
+      localStorage.setItem(CLIENT_BOOKING_KEY, JSON.stringify(verifiedBookings));
+      localStorage.removeItem("samyFNailsUpcomingBookingV1");
       renderClientUpcomingBooking();
     } catch (error) {
-      console.warn("No se pudo recuperar el próximo turno por teléfono:", error);
-      // Ante una consulta fallida no mostrar datos locales que podrían estar cancelados.
+      console.warn("No se pudieron verificar los turnos guardados:", error);
+      // Si no se puede confirmar el estado en el servidor, no mostrar tarjetas
+      // que podrían corresponder a turnos cancelados.
       localStorage.removeItem(CLIENT_BOOKING_KEY);
       localStorage.removeItem("samyFNailsUpcomingBookingV1");
       renderClientUpcomingBooking();
