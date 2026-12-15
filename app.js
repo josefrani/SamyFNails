@@ -1021,6 +1021,26 @@
       card.className = "admin-gallery-item admin-work-album-item";
       const heading = document.createElement("strong");
       heading.textContent = album.title || (kind === "promotions" ? "Promoción" : "Mis trabajos");
+      const titleEditor = document.createElement("input");
+      titleEditor.type = "text";
+      titleEditor.maxLength = 80;
+      titleEditor.value = heading.textContent;
+      titleEditor.setAttribute("aria-label", "Nombre de la publicación");
+      const saveTitle = document.createElement("button");
+      saveTitle.type = "button";
+      saveTitle.textContent = "Guardar nombre";
+      saveTitle.addEventListener("click", async () => {
+        const nextTitle = titleEditor.value.trim();
+        const message = $(cfg.message);
+        if (!nextTitle) { message.textContent = "El nombre no puede quedar vacío."; return; }
+        saveTitle.disabled = true;
+        try {
+          const current = kind === "works" ? await readWorkAlbums(true) : await readPromotionAlbums(true);
+          await saveGalleryAlbums(kind, current.map(item => item.id === album.id ? { ...item, title: nextTitle } : item));
+          await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
+          message.textContent = "Nombre actualizado.";
+        } catch (error) { message.textContent = error.message || "No se pudo cambiar el nombre."; saveTitle.disabled = false; }
+      });
       const photos = (album.photos || []).filter(photo => photo?.url);
       const allPhotos = album.cover?.url ? [album.cover, ...photos.filter(photo => photo.url !== album.cover.url)] : photos;
       const cover = document.createElement("img");
@@ -1104,7 +1124,7 @@
           message.textContent = "Publicación eliminada.";
         } catch (error) { message.textContent = error.message || "No se pudo eliminar la publicación."; remove.disabled = false; }
       });
-      card.append(heading, cover, count, addLabel, addButton, photoList, remove);
+      card.append(heading, titleEditor, saveTitle, cover, count, addLabel, addButton, photoList, remove);
       target.append(card);
     });
   }
