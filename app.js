@@ -849,30 +849,49 @@
   };
 
   async function readGalleryItems(kind, admin = false) {
-    const configItem = GALLERY_CONFIG[kind];
+    const cfg = GALLERY_CONFIG[kind];
     const request = admin ? adminApi : api;
-    const rows = await request("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(configItem.settingId));
+    const rows = await request("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(cfg.settingId));
     return Array.isArray(rows?.[0]?.value?.items) ? rows[0].value.items : [];
   }
 
   async function readWorkAlbums(admin = false) {
-    const rows = await (admin ? adminApi : api)("/rest/v1/settings?select=value&id=eq.work_gallery");
-    const items = Array.isArray(rows?.[0]?.value?.items) ? rows[0].value.items : [];
+    const items = await readGalleryItems("works", admin);
     if (!items.length || items[0]?.photos) return items;
-    // Compatibilidad: las fotos publicadas con la galería anterior quedan reunidas en un álbum.
     const legacy = items.filter(item => item?.url);
     return legacy.length ? [{ id: "legacy-work-album", title: "Mis trabajos", cover: legacy[0], photos: legacy }] : [];
+  }
+
+  async function readPromotionAlbums(admin = false) {
+    const items = await readGalleryItems("promotions", admin);
+    if (!items.length || items[0]?.photos) return items;
+    // Las imágenes publicadas anteriormente se conservan como promociones individuales.
+    return items.filter(item => item?.url).map((photo, index) => ({
+      id: "legacy-promo-" + index,
+      title: "Promoción " + (index + 1),
+      cover: photo,
+      photos: []
+    }));
+  }
+
+  async function saveGalleryAlbums(kind, albums) {
+    const cfg = GALLERY_CONFIG[kind];
+    await adminApi("/rest/v1/settings?on_conflict=id", {
+      method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+      body: { id: cfg.settingId, value: { items: albums } }
+    });
   }
 
   let workAlbumModal = null;
   let workAlbumPhotos = [];
   let workAlbumIndex = 0;
+  let activeAlbumTitle = "";
 
   function ensureWorkAlbumModal() {
     if (workAlbumModal) return workAlbumModal;
     const modal = document.createElement("div");
     modal.className = "work-album-modal hidden";
-    modal.innerHTML = '<div class="work-album-dialog" role="dialog" aria-modal="true" aria-label="Galería de trabajos"><button class="work-album-close" type="button" aria-label="Cerrar">×</button><button class="work-album-prev" type="button" aria-label="Foto anterior">‹</button><img class="work-album-image" alt="Trabajo de Samy"><button class="work-album-next" type="button" aria-label="Foto siguiente">›</button><p class="work-album-counter"></p></div>';
+    modal.innerHTML = '<div class="work-album-dialog" role="dialog" aria-modal="true" aria-label="Galería de fotos"><button class="work-album-close" type="button" aria-label="Cerrar">×</button><button class="work-album-prev" type="button" aria-label="Foto anterior">‹</button><img class="work-album-image" alt="Foto de Samy F. Nails"><button class="work-album-next" type="button" aria-label="Foto siguiente">›</button><p class="work-album-counter"></p><p class="work-album-title"></p></div>';
     document.body.append(modal);
     modal.addEventListener("click", event => { if (event.target === modal || event.target.closest(".work-album-close")) modal.classList.add("hidden"); });
     modal.querySelector(".work-album-prev").addEventListener("click", () => showWorkAlbumPhoto(workAlbumIndex - 1));
@@ -899,70 +918,52 @@
     const modal = ensureWorkAlbumModal();
     modal.querySelector(".work-album-image").src = workAlbumPhotos[workAlbumIndex].url;
     modal.querySelector(".work-album-counter").textContent = (workAlbumIndex + 1) + " / " + workAlbumPhotos.length;
+    modal.querySelector(".work-album-title").textContent = activeAlbumTitle;
     modal.querySelector(".work-album-prev").hidden = workAlbumPhotos.length < 2;
     modal.querySelector(".work-album-next").hidden = workAlbumPhotos.length < 2;
   }
 
-  function openWorkAlbum(album) {
-    workAlbumPhotos = (album.photos || []).filter(photo => photo?.url);
-    if (!workAlbumPhotos.length && album.cover?.url) workAlbumPhotos = [album.cover];
+  function openWorkAlbum(album, kind = "works") {
+    const photos = (album.photos || []).filter(photo => photo?.url);
+    workAlbumPhotos = album.cover?.url ? [album.cover, ...photos.filter(photo => photo.url !== album.cover.url)] : photos;
     if (!workAlbumPhotos.length) return;
+    activeAlbumTitle = album.title || (kind === "promotions" ? "Promoción" : "Mis trabajos");
     showWorkAlbumPhoto(0);
     ensureWorkAlbumModal().classList.remove("hidden");
   }
 
   async function loadPublicGallery(kind) {
-    const configItem = GALLERY_CONFIG[kind];
-    const section = $(configItem.section);
-    const target = $(configItem.publicTarget);
+    const cfg = GALLERY_CONFIG[kind];
+    const section = $(cfg.section);
+    const target = $(cfg.publicTarget);
     target.replaceChildren();
-    if (kind === "works") {
-      const albums = await readWorkAlbums();
-      albums.forEach(album => {
-        if (!album?.cover?.url) return;
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "work-album-card";
-        const image = document.createElement("img");
-        image.src = album.cover.url;
-        image.alt = "Portada del álbum " + (album.title || "Mis trabajos");
-        image.loading = "lazy";
-        const caption = document.createElement("span");
-        caption.className = "work-album-caption";
-        const title = document.createElement("strong");
-        title.textContent = album.title || "Mis trabajos";
-        const count = document.createElement("small");
-        count.textContent = (album.photos || []).length + ((album.photos || []).length === 1 ? " foto" : " fotos");
-        caption.append(title, count);
-        card.append(image, caption);
-        card.addEventListener("click", () => openWorkAlbum(album));
-        target.append(card);
-      });
-    } else {
-      const items = await readGalleryItems(kind);
-      items.forEach((item, index) => {
-        if (!item?.url) return;
-        const figure = document.createElement("figure");
-        figure.className = "gallery-photo";
-        const image = document.createElement("img");
-        image.src = item.url;
-        image.alt = "Promoción de Samy F. Nails " + (index + 1);
-        image.loading = "lazy";
-        figure.append(image);
-        target.append(figure);
-      });
-    }
+    const albums = kind === "works" ? await readWorkAlbums() : await readPromotionAlbums();
+    albums.forEach(album => {
+      const cover = album.cover?.url || album.photos?.find(photo => photo?.url)?.url;
+      if (!cover) return;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "work-album-card";
+      const image = document.createElement("img");
+      image.src = cover;
+      image.alt = "Portada de " + (album.title || cfg.title);
+      image.loading = "lazy";
+      const caption = document.createElement("span");
+      caption.className = "work-album-caption";
+      const title = document.createElement("strong");
+      title.textContent = album.title || (kind === "promotions" ? "Promoción" : "Mis trabajos");
+      const count = document.createElement("small");
+      const total = (album.photos || []).filter(photo => photo?.url).length + (album.cover?.url ? 1 : 0);
+      count.textContent = total + (total === 1 ? " foto" : " fotos");
+      caption.append(title, count);
+      card.append(image, caption);
+      card.addEventListener("click", () => openWorkAlbum(album, kind));
+      target.append(card);
+    });
     section.classList.toggle("hidden", !target.childElementCount);
   }
 
-  async function saveWorkAlbums(albums) {
-    await adminApi("/rest/v1/settings?on_conflict=id", {
-      method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
-      body: { id: "work_gallery", value: { items: albums } }
-    });
-  }
-
-  async function uploadWorkPhotoFiles(files) {
+  async function uploadWorkPhotoFiles(files, kind = "works") {
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     if (!files.length) throw new Error("Elegí una o más fotos.");
     if (files.some(file => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024)) {
@@ -971,7 +972,8 @@
     const uploaded = [];
     for (const file of files) {
       const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = "gallery-work-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
+      const prefix = GALLERY_CONFIG[kind].prefix;
+      const path = prefix + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
       const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
         method: "POST",
         headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
@@ -983,288 +985,159 @@
     return uploaded;
   }
 
+  async function deleteGalleryFiles(paths) {
+    const unique = [...new Set((paths || []).filter(Boolean))];
+    if (!unique.length) return;
+    const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
+      method: "DELETE",
+      headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: unique })
+    });
+    if (!response.ok) throw new Error(await response.text() || "No se pudieron borrar todas las imágenes.");
+  }
+
   async function loadAdminGallery(kind) {
-    const configItem = GALLERY_CONFIG[kind];
-    const target = $(configItem.editor);
+    const cfg = GALLERY_CONFIG[kind];
+    const target = $(cfg.editor);
     target.replaceChildren();
-    if (kind === "works") {
-      const albums = await readWorkAlbums(true);
-      if (!albums.length) {
-        const empty = document.createElement("p");
-        empty.className = "field-hint";
-        empty.textContent = "Todavía no hay álbumes publicados.";
-        target.append(empty);
-        return;
-      }
-      albums.forEach((album) => {
-        const card = document.createElement("div");
-        card.className = "admin-gallery-item admin-work-album-item";
-        const image = document.createElement("img");
-        image.src = album.cover?.url || "";
-        image.alt = "Portada de " + (album.title || "Mis trabajos");
-        const heading = document.createElement("strong");
-        heading.textContent = album.title || "Mis trabajos";
-        const photos = (album.photos || []).filter(photo => photo?.url);
-        const count = document.createElement("small");
-        count.textContent = photos.length + (photos.length === 1 ? " foto interior" : " fotos interiores");
-
-        const addLabel = document.createElement("label");
-        addLabel.className = "work-album-add-label";
-        addLabel.textContent = "Agregar fotos a este álbum";
-        const addInput = document.createElement("input");
-        addInput.type = "file";
-        addInput.accept = "image/jpeg,image/png,image/webp";
-        addInput.multiple = true;
-        addInput.setAttribute("aria-label", "Seleccionar varias fotos para agregar al álbum");
-        const addButton = document.createElement("button");
-        addButton.type = "button";
-        addButton.textContent = "Agregar fotos";
-        addButton.addEventListener("click", async () => {
-          const selected = [...(addInput.files || [])];
-          const message = $(configItem.message);
-          if (!selected.length) { message.textContent = "Elegí una o más fotos para agregar."; return; }
-          addButton.disabled = true;
-          message.textContent = "Agregando fotos al álbum…";
-          let uploaded = [];
-          try {
-            uploaded = await uploadWorkPhotoFiles(selected);
-            const current = await readWorkAlbums(true);
-            const updated = current.map(item => item.id === album.id
-              ? { ...item, photos: [...(item.photos || []), ...uploaded] }
-              : item);
-            await saveWorkAlbums(updated);
-            await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
-            message.textContent = uploaded.length + (uploaded.length === 1 ? " foto agregada." : " fotos agregadas.");
-          } catch (error) {
-            if (uploaded.length) fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
-              method: "DELETE",
-              headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
-              body: JSON.stringify({ prefixes: uploaded.map(item => item.path) })
-            }).catch(() => {});
-            message.textContent = error.message || "No se pudieron agregar las fotos.";
-            addButton.disabled = false;
-          }
-        });
-        addLabel.append(addInput);
-
-        const photoList = document.createElement("div");
-        photoList.className = "work-album-photo-list";
-        photos.forEach((photo, photoIndex) => {
-          const photoItem = document.createElement("div");
-          photoItem.className = "work-album-photo-item";
-          const thumb = document.createElement("img");
-          thumb.src = photo.url;
-          thumb.alt = "Foto " + (photoIndex + 1) + " de " + (album.title || "álbum");
-          const removePhoto = document.createElement("button");
-          removePhoto.type = "button";
-          removePhoto.textContent = "Quitar foto";
-          removePhoto.addEventListener("click", async () => {
-            removePhoto.disabled = true;
-            const message = $(configItem.message);
-            message.textContent = "Quitando foto…";
-            try {
-              const current = await readWorkAlbums(true);
-              const updated = current.map(item => item.id === album.id
-                ? { ...item, photos: (item.photos || []).filter((_, idx) => idx !== photoIndex) }
-                : item);
-              await saveWorkAlbums(updated);
-              if (photo.path) {
-                const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
-                  method: "DELETE",
-                  headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
-                  body: JSON.stringify({ prefixes: [photo.path] })
-                });
-                if (!response.ok) throw new Error(await response.text() || "La foto se quitó del álbum, pero no se pudo borrar el archivo.");
-              }
-              await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
-              message.textContent = "Foto quitada del álbum.";
-            } catch (error) {
-              message.textContent = error.message || "No se pudo quitar la foto.";
-              removePhoto.disabled = false;
-            }
-          });
-          photoItem.append(thumb, removePhoto);
-          photoList.append(photoItem);
-        });
-
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "Quitar álbum completo";
-        remove.addEventListener("click", async () => {
-          remove.disabled = true;
-          const message = $(configItem.message);
-          message.textContent = "Quitando álbum…";
-          try {
-            const current = await readWorkAlbums(true);
-            const remaining = current.filter(item => item.id !== album.id);
-            await saveWorkAlbums(remaining);
-            const paths = [...new Set([album.cover?.path, ...photos.map(photo => photo.path)].filter(Boolean))];
-            if (paths.length) {
-              const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
-                method: "DELETE",
-                headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
-                body: JSON.stringify({ prefixes: paths })
-              });
-              if (!response.ok) throw new Error(await response.text() || "El álbum se quitó, pero no se pudieron borrar todas las imágenes.");
-            }
-            await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
-            message.textContent = "Álbum quitado.";
-          } catch (error) {
-            message.textContent = error.message || "No se pudo quitar el álbum.";
-            remove.disabled = false;
-          }
-        });
-        card.append(image, heading, count, addLabel, addButton, photoList, remove);
-        target.append(card);
-      });
-      return;
-    }
-    const items = await readGalleryItems(kind, true);
-    if (!items.length) {
+    const albums = kind === "works" ? await readWorkAlbums(true) : await readPromotionAlbums(true);
+    if (!albums.length) {
       const empty = document.createElement("p");
       empty.className = "field-hint";
-      empty.textContent = "Todavía no hay imágenes publicadas.";
+      empty.textContent = "Todavía no hay " + cfg.title + " publicados.";
       target.append(empty);
       return;
     }
-    items.forEach((item, index) => {
+    albums.forEach(album => {
       const card = document.createElement("div");
-      card.className = "admin-gallery-item";
-      const image = document.createElement("img");
-      image.src = item.url;
-      image.alt = "Imagen " + (index + 1) + " de " + configItem.title;
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "Quitar";
-      remove.addEventListener("click", async () => {
-        remove.disabled = true;
-        const message = $(configItem.message);
-        message.textContent = "Quitando imagen…";
+      card.className = "admin-gallery-item admin-work-album-item";
+      const heading = document.createElement("strong");
+      heading.textContent = album.title || (kind === "promotions" ? "Promoción" : "Mis trabajos");
+      const photos = (album.photos || []).filter(photo => photo?.url);
+      const allPhotos = album.cover?.url ? [album.cover, ...photos.filter(photo => photo.url !== album.cover.url)] : photos;
+      const cover = document.createElement("img");
+      cover.className = "admin-album-cover";
+      if (album.cover?.url) cover.src = album.cover.url;
+      else if (allPhotos[0]?.url) cover.src = allPhotos[0].url;
+      cover.alt = "Portada de " + heading.textContent;
+      if (!cover.src) cover.hidden = true;
+      const count = document.createElement("small");
+      count.textContent = allPhotos.length + (allPhotos.length === 1 ? " foto" : " fotos");
+      const addLabel = document.createElement("label");
+      addLabel.className = "work-album-add-label";
+      addLabel.textContent = "Agregar fotos a esta publicación";
+      const addInput = document.createElement("input");
+      addInput.type = "file"; addInput.accept = "image/jpeg,image/png,image/webp"; addInput.multiple = true;
+      const addButton = document.createElement("button");
+      addButton.type = "button"; addButton.textContent = "Agregar fotos";
+      addLabel.append(addInput);
+      addButton.addEventListener("click", async () => {
+        const selected = [...(addInput.files || [])];
+        const message = $(cfg.message);
+        if (!selected.length) { message.textContent = "Elegí una o más fotos para agregar."; return; }
+        addButton.disabled = true; message.textContent = "Agregando fotos…";
+        let uploaded = [];
         try {
-          if (item.path) {
-            const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
-              method: "DELETE",
-              headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
-              body: JSON.stringify({ prefixes: [item.path] })
-            });
-            if (!response.ok) throw new Error(await response.text() || "No se pudo borrar la imagen.");
-          }
-          const remaining = items.filter((_, itemIndex) => itemIndex !== index);
-          await adminApi("/rest/v1/settings?on_conflict=id", {
-            method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
-            body: { id: configItem.settingId, value: { items: remaining } }
-          });
+          uploaded = await uploadWorkPhotoFiles(selected, kind);
+          const current = kind === "works" ? await readWorkAlbums(true) : await readPromotionAlbums(true);
+          const updated = current.map(item => item.id === album.id ? { ...item, photos: [...(item.photos || []), ...uploaded] } : item);
+          await saveGalleryAlbums(kind, updated);
           await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
-          message.textContent = "Imagen quitada.";
+          message.textContent = uploaded.length + (uploaded.length === 1 ? " foto agregada." : " fotos agregadas.");
         } catch (error) {
-          message.textContent = error.message || "No se pudo quitar la imagen.";
-          remove.disabled = false;
+          if (uploaded.length) deleteGalleryFiles(uploaded.map(item => item.path)).catch(() => {});
+          message.textContent = error.message || "No se pudieron agregar las fotos.";
+          addButton.disabled = false;
         }
       });
-      card.append(image, remove);
+
+      const photoList = document.createElement("div");
+      photoList.className = "work-album-photo-list";
+      allPhotos.forEach((photo, photoIndex) => {
+        const item = document.createElement("div");
+        item.className = "work-album-photo-item";
+        const thumb = document.createElement("img");
+        thumb.src = photo.url; thumb.alt = "Foto " + (photoIndex + 1) + " de " + heading.textContent;
+        const removePhoto = document.createElement("button");
+        removePhoto.type = "button"; removePhoto.textContent = photoIndex === 0 && album.cover?.url ? "Quitar portada" : "Quitar foto";
+        removePhoto.addEventListener("click", async () => {
+          removePhoto.disabled = true;
+          const message = $(cfg.message); message.textContent = "Quitando foto…";
+          try {
+            const current = kind === "works" ? await readWorkAlbums(true) : await readPromotionAlbums(true);
+            const updated = current.map(item => {
+              if (item.id !== album.id) return item;
+              if (item.cover?.url === photo.url) {
+                const remainingPhotos = (item.photos || []).filter(entry => entry.url !== photo.url);
+                return { ...item, cover: remainingPhotos.shift() || null, photos: remainingPhotos };
+              }
+              return { ...item, photos: (item.photos || []).filter(entry => entry.url !== photo.url) };
+            });
+            await saveGalleryAlbums(kind, updated);
+            await deleteGalleryFiles([photo.path]);
+            await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
+            message.textContent = "Foto quitada.";
+          } catch (error) { message.textContent = error.message || "No se pudo quitar la foto."; removePhoto.disabled = false; }
+        });
+        item.append(thumb, removePhoto); photoList.append(item);
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = kind === "promotions" ? "Eliminar promoción completa" : "Eliminar álbum completo";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        const message = $(cfg.message); message.textContent = "Eliminando publicación…";
+        try {
+          const current = kind === "works" ? await readWorkAlbums(true) : await readPromotionAlbums(true);
+          await saveGalleryAlbums(kind, current.filter(item => item.id !== album.id));
+          await deleteGalleryFiles(allPhotos.map(photo => photo.path));
+          await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
+          message.textContent = "Publicación eliminada.";
+        } catch (error) { message.textContent = error.message || "No se pudo eliminar la publicación."; remove.disabled = false; }
+      });
+      card.append(heading, cover, count, addLabel, addButton, photoList, remove);
       target.append(card);
     });
   }
 
-  async function uploadWorkAlbum() {
-    const titleInput = $("#admin-work-gallery-title");
-    const coverInput = $("#admin-work-gallery-cover");
-    const photosInput = $("#admin-work-gallery-files");
-    const button = $("#admin-work-gallery-upload");
-    const message = $("#admin-work-gallery-message");
+  async function uploadNamedGalleryAlbum(kind) {
+    const cfg = GALLERY_CONFIG[kind];
+    const titleInput = $(kind === "works" ? "#admin-work-gallery-title" : "#admin-promotions-gallery-title");
+    const coverInput = $(kind === "works" ? "#admin-work-gallery-cover" : "#admin-promotions-gallery-cover");
+    const photosInput = $(cfg.input);
+    const button = $(cfg.upload);
+    const message = $(cfg.message);
     const title = titleInput.value.trim();
     const coverFile = coverInput.files?.[0];
     const files = [...(photosInput.files || [])];
     const selected = [coverFile, ...files].filter(Boolean);
     const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!title) { message.textContent = "Escribí un título para el álbum."; return; }
-    if (!coverFile) { message.textContent = "Elegí una foto principal para la portada."; return; }
-    if (!files.length) { message.textContent = "Elegí al menos una foto para el álbum."; return; }
+    if (!title) { message.textContent = "Escribí un nombre para la publicación."; return; }
+    if (!coverFile) { message.textContent = "Elegí una foto de portada."; return; }
     if (selected.some(file => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024)) {
-      message.textContent = "Cada imagen debe ser JPG, PNG o WEBP de hasta 5 MB.";
-      return;
+      message.textContent = "Cada imagen debe ser JPG, PNG o WEBP de hasta 5 MB."; return;
     }
-    button.disabled = true;
-    message.textContent = "Publicando álbum…";
-    const uploadedPaths = [];
+    button.disabled = true; message.textContent = "Publicando…";
+    let uploaded = [];
     try {
-      const uploadOne = async (file) => {
-        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-        const path = "gallery-work-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
-        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
-          method: "POST",
-          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
-          body: file
-        });
-        if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las imágenes.");
-        uploadedPaths.push(path);
-        return { path, url: config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path };
-      };
-      const cover = await uploadOne(coverFile);
-      const photos = [];
-      for (const file of files) photos.push(await uploadOne(file));
-      const albums = await readWorkAlbums(true);
-      albums.unshift({ id: "work-" + Date.now(), title, cover, photos });
-      await adminApi("/rest/v1/settings?on_conflict=id", {
-        method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
-        body: { id: "work_gallery", value: { items: albums } }
-      });
-      titleInput.value = "";
-      coverInput.value = "";
-      photosInput.value = "";
-      await Promise.all([loadAdminGallery("works"), loadPublicGallery("works")]);
-      message.textContent = "Álbum publicado correctamente.";
+      const cover = (await uploadWorkPhotoFiles([coverFile], kind))[0]; uploaded.push(cover);
+      const photos = files.length ? await uploadWorkPhotoFiles(files, kind) : [];
+      uploaded.push(...photos);
+      const current = kind === "works" ? await readWorkAlbums(true) : await readPromotionAlbums(true);
+      current.unshift({ id: kind + "-" + Date.now(), title, cover, photos });
+      await saveGalleryAlbums(kind, current);
+      titleInput.value = ""; coverInput.value = ""; photosInput.value = "";
+      await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
+      message.textContent = "Publicado correctamente.";
     } catch (error) {
-      message.textContent = error.message || "No se pudo publicar el álbum.";
-      if (uploadedPaths.length) {
-        fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions", {
-          method: "DELETE",
-          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": "application/json" },
-          body: JSON.stringify({ prefixes: uploadedPaths })
-        }).catch(() => {});
-      }
+      message.textContent = error.message || "No se pudo publicar.";
+      if (uploaded.length) deleteGalleryFiles(uploaded.map(item => item.path)).catch(() => {});
     } finally { button.disabled = false; }
   }
 
-  async function uploadGalleryImages(kind) {
-    const configItem = GALLERY_CONFIG[kind];
-    const input = $(configItem.input);
-    const files = [...(input.files || [])];
-    const button = $(configItem.upload);
-    const message = $(configItem.message);
-    if (!files.length) { message.textContent = "Elegí una o más imágenes primero."; return; }
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (files.some(file => !allowed.includes(file.type) || file.size > 5 * 1024 * 1024)) {
-      message.textContent = "Cada imagen debe ser JPG, PNG o WEBP de hasta 5 MB.";
-      return;
-    }
-    button.disabled = true;
-    message.textContent = "Subiendo imágenes…";
-    try {
-      const items = await readGalleryItems(kind, true);
-      const added = [];
-      for (const file of files) {
-        const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-        const path = configItem.prefix + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + extension;
-        const response = await fetch(config.url.replace(/\/$/, "") + "/storage/v1/object/samy-promotions/" + path, {
-          method: "POST",
-          headers: { apikey: config.publishableKey, Authorization: "Bearer " + adminSession.access_token, "Content-Type": file.type, "x-upsert": "false" },
-          body: file
-        });
-        if (!response.ok) throw new Error(await response.text() || "No se pudo subir una de las imágenes.");
-        added.push({ path, url: config.url.replace(/\/$/, "") + "/storage/v1/object/public/samy-promotions/" + path });
-      }
-      await adminApi("/rest/v1/settings?on_conflict=id", {
-        method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
-        body: { id: configItem.settingId, value: { items: [...items, ...added] } }
-      });
-      input.value = "";
-      await Promise.all([loadAdminGallery(kind), loadPublicGallery(kind)]);
-      message.textContent = added.length + (added.length === 1 ? " imagen publicada." : " imágenes publicadas.");
-    } catch (error) {
-      message.textContent = error.message || "No se pudieron publicar las imágenes.";
-    } finally { button.disabled = false; }
-  }
+  async function uploadWorkAlbum() { return uploadNamedGalleryAlbum("works"); }
+  async function uploadPromotionAlbum() { return uploadNamedGalleryAlbum("promotions"); }
 
   async function loadAdminServices() {
     const rows = await adminApi("/rest/v1/services?select=id,name,duration_minutes,active,image_path,image_url&order=name.asc");
