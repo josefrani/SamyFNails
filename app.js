@@ -6,6 +6,7 @@
 
   const CLIENT_BOOKING_KEY = "samyFNailsUpcomingBookingsV2";
   const PROMO_SETTING_ID = "promo_banner";
+  let currentPromoBannerTitle = "Promoción destacada";
   const LOGO_SETTING_ID = "salon_logo";
   const ARCHIVED_CLIENTS_SETTING_ID = "archived_history_clients";
   let archivedHistoryClients = new Set();
@@ -773,6 +774,9 @@
   async function loadPromotion() {
     const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(PROMO_SETTING_ID));
     const url = rows?.[0]?.value?.url;
+    currentPromoBannerTitle = rows?.[0]?.value?.title || "Promoción destacada";
+    const titleInput = $("#admin-promo-title");
+    if (titleInput && !titleInput.value) titleInput.value = currentPromoBannerTitle;
     const banner = $("#promo-banner");
     if (url) {
       $("#promo-image").src = url;
@@ -809,8 +813,9 @@
       await adminApi("/rest/v1/settings?on_conflict=id", {
         method: "POST",
         prefer: "resolution=merge-duplicates,return=minimal",
-        body: { id: PROMO_SETTING_ID, value: { url: publicUrl, path } }
+        body: { id: PROMO_SETTING_ID, value: { title: ($("#admin-promo-title")?.value || "").trim() || "Promoción destacada", url: publicUrl, path } }
       });
+      currentPromoBannerTitle = ($("#admin-promo-title")?.value || "").trim() || "Promoción destacada";
       await loadPromotion();
       message.textContent = "Promoción publicada en la página.";
       input.value = "";
@@ -1669,11 +1674,15 @@
   $("#admin-logo-remove").addEventListener("click", resetSalonLogo);
   $("#admin-promo-upload").addEventListener("click", uploadPromotion);
   $("#admin-promo-remove").addEventListener("click", removePromotion);
-  $("#admin-promotions-gallery-upload").addEventListener("click", () => uploadGalleryImages("promotions"));
+  $("#admin-promotions-gallery-upload").addEventListener("click", uploadPromotionAlbum);
   $("#admin-work-gallery-upload").addEventListener("click", uploadWorkAlbum);
+  $("#promo-image").addEventListener("click", () => {
+    const url = $("#promo-image").getAttribute("src");
+    if (url) openWorkAlbum({ title: currentPromoBannerTitle, cover: { url }, photos: [] }, "promotions");
+  });
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=24").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=26").catch(() => {}));
   }
 
   dateInput.min = localDateString();
