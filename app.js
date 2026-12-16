@@ -588,11 +588,41 @@
     })[char]);
   }
 
+  async function refreshAdminSession() {
+    const refreshToken = adminSession?.refresh_token;
+    if (!refreshToken) return false;
+    try {
+      const payload = await adminApi("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        body: { refresh_token: refreshToken }
+      }, false);
+      if (!payload?.access_token || !payload?.refresh_token) return false;
+      adminSession = payload;
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(payload));
+      return true;
+    } catch (error) {
+      console.warn("No se pudo renovar la sesión de Administración:", error);
+      return false;
+    }
+  }
+
   async function verifyAdmin() {
     const userId = adminSession?.user?.id;
     if (!adminSession?.access_token || !userId) return false;
-    const rows = await adminApi(`/rest/v1/admin_users?select=user_id&user_id=eq.${encodeURIComponent(userId)}&limit=1`);
-    return Boolean(rows?.length);
+    const path = `/rest/v1/admin_users?select=user_id&user_id=eq.${encodeURIComponent(userId)}&limit=1`;
+    try {
+      const rows = await adminApi(path);
+      return Boolean(rows?.length);
+    } catch (error) {
+      if (!await refreshAdminSession()) return false;
+      try {
+        const rows = await adminApi(path);
+        return Boolean(rows?.length);
+      } catch (retryError) {
+        console.warn("No se pudo validar la sesión de Administración:", retryError);
+        return false;
+      }
+    }
   }
 
   async function openAdminPanel() {
