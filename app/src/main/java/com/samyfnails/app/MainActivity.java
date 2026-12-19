@@ -1,12 +1,22 @@
 package com.samyfnails.app;
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -14,7 +24,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
-import android.view.KeyEvent;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+
+import java.io.InputStream;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4102;
@@ -26,6 +39,44 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestNotificationPermissionIfNeeded();
+        showLogoSplash();
+    }
+
+    private void showLogoSplash() {
+        FrameLayout splash = new FrameLayout(this);
+        splash.setBackgroundColor(Color.rgb(240, 216, 233));
+
+        ImageView logo = new ImageView(this);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        try (InputStream input = getAssets().open("samyfnails-original-logo.png")) {
+            Bitmap bitmap = BitmapFactory.decodeStream(input);
+            if (bitmap != null) logo.setImageBitmap(bitmap);
+        } catch (Exception ignored) {
+            // Continue to the app even if the splash image cannot be loaded.
+        }
+
+        int logoSize = Math.round(260 * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                logoSize, logoSize, Gravity.CENTER);
+        splash.addView(logo, params);
+        setContentView(splash);
+
+        // A vertical-axis spin gives the logo the look of a coin turning on a table.
+        logo.setCameraDistance(getResources().getDisplayMetrics().density * 9000f);
+        ValueAnimator spin = ValueAnimator.ofFloat(0f, 720f);
+        spin.setDuration(2000L);
+        spin.setInterpolator(new DecelerateInterpolator(1.4f));
+        spin.addUpdateListener(animation ->
+                logo.setRotationY((float) animation.getAnimatedValue()));
+        spin.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) {
+                openMainApp();
+            }
+        });
+        spin.start();
+    }
+
+    private void openMainApp() {
         webView = new WebView(this);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
@@ -129,7 +180,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
-        webView.saveState(outState);
+        if (webView != null) webView.saveState(outState);
         super.onSaveInstanceState(outState);
     }
 
@@ -137,6 +188,7 @@ public class MainActivity extends Activity {
         if (webView != null && webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
     }
+
     private void requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
