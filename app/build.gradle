@@ -7,12 +7,27 @@ android {
     namespace 'com.samyfnails.app'
     compileSdk 35
 
+    signingConfigs {
+        samyStable {
+            storeFile file(System.getenv('SAMY_KEYSTORE_PATH') ?: 'samyfnails-release.jks')
+            storePassword System.getenv('SAMY_KEYSTORE_PASSWORD') ?: ''
+            keyAlias System.getenv('SAMY_KEY_ALIAS') ?: 'samyfnails'
+            keyPassword System.getenv('SAMY_KEY_PASSWORD') ?: ''
+        }
+    }
+
     defaultConfig {
         applicationId 'com.samyfnails.app.nueva'
         minSdk 24
         targetSdk 35
         versionCode 4
         versionName '1.2.1'
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.samyStable
+        }
     }
 }
 
