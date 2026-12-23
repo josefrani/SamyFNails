@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="AppTheme.Base" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/samy_splash_background</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:colorAccent">#A65A91</item>
     </style>
+    <style name="AppTheme" parent="@style/AppTheme.Base" />
 </resources>
