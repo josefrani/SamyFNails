@@ -11,7 +11,7 @@
   const ARCHIVED_CLIENTS_SETTING_ID = "archived_history_clients";
   let archivedHistoryClients = new Set();
   let showArchivedHistoryClients = false;
-  const DEFAULT_LOGO_URL = "https://raw.githubusercontent.com/josefrani/SamyNails/redise%C3%B1o-interfaz/assets/samy-logo.png";
+  const DEFAULT_LOGO_URL = "https://raw.githubusercontent.com/josefrani/SamyFNails/apk-android-build/app/src/main/assets/samyfnails-original-logo.png";
 
   let services = [];
   let parallelPairs = new Set();
@@ -744,11 +744,29 @@
 
 
   async function loadSalonLogo() {
-    const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(LOGO_SETTING_ID));
-    const url = rows?.[0]?.value?.url || DEFAULT_LOGO_URL;
     const logo = $("#salon-logo");
-    logo.src = url;
+    logo.style.visibility = "hidden";
     logo.style.display = "block";
+    let url = DEFAULT_LOGO_URL;
+    try {
+      const rows = await api("/rest/v1/settings?select=value&id=eq." + encodeURIComponent(LOGO_SETTING_ID));
+      url = rows?.[0]?.value?.url || DEFAULT_LOGO_URL;
+    } catch (_) {
+      // If settings are temporarily unavailable, show the current built-in logo.
+    }
+    const revealLogo = (source) => {
+      const preload = new Image();
+      preload.onload = () => {
+        logo.src = source;
+        logo.style.visibility = "visible";
+      };
+      preload.onerror = () => {
+        if (source !== DEFAULT_LOGO_URL) revealLogo(DEFAULT_LOGO_URL);
+        else logo.style.display = "none";
+      };
+      preload.src = source;
+    };
+    revealLogo(url);
   }
 
   async function uploadSalonLogo() {
