@@ -28,8 +28,8 @@ h1{font-family:'Playfair Display',serif;font-size:23px;margin:0;color:#49385d}
 .calendar-placeholder h3{font-family:'Playfair Display',serif;font-size:21px;margin:0 0 9px;color:#49385d}
 .calendar-placeholder p{font-size:13px;line-height:1.6;color:#82768c;margin:0}
 .hidden{display:none!important}
-footer{text-align:center;color:#a69aaa;font-size:11px;margin-top:auto;padding:34px 0 5px}
-footer span{color:#b58bb7}
+footer{text-align:center;color:#59476b;font-size:12px;font-weight:600;margin-top:auto;padding:34px 0 5px}
+footer .footer-heart{color:#9a68aa;font-size:14px}
 @media(min-width:480px){.service-card{min-height:190px}}
 
 .booking-form{display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid #e8deef;border-radius:22px;padding:20px;box-shadow:0 8px 24px #6d52750a}
