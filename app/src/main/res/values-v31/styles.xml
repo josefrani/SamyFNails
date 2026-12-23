@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/samy_splash_background</item>
-        <item name="android:windowDisablePreview">true</item>
+    <style name="AppTheme" parent="@style/AppTheme.Base">
         <item name="android:windowSplashScreenBackground">@color/samy_splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/samy_splash_background</item>
-        <item name="android:postSplashScreenTheme">@style/AppTheme</item>
-        <item name="android:colorAccent">#A65A91</item>
+        <item name="android:postSplashScreenTheme">@style/AppTheme.Base</item>
     </style>
 </resources>
