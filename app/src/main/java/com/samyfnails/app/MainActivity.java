@@ -29,12 +29,16 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.provider.ContactsContract;
+import android.database.Cursor;
+import org.json.JSONObject;
 
 import java.io.InputStream;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4102;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4103;
+    private static final int CONTACT_PICKER_REQUEST = 4104;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final String APP_URL = "https://josefrani.github.io/SamyFNails/";
@@ -99,6 +103,19 @@ public class MainActivity extends Activity {
             public String getFcmToken() {
                 return getSharedPreferences("samy_push", MODE_PRIVATE)
                         .getString("fcm_token", "");
+            }
+
+            @JavascriptInterface
+            public void pickContact() {
+                runOnUiThread(() -> {
+                    Intent intent = new Intent(Intent.ACTION_PICK,
+                            ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+                    try {
+                        startActivityForResult(intent, CONTACT_PICKER_REQUEST);
+                    } catch (Exception ignored) {
+                        // No contacts app available.
+                    }
+                });
             }
         }, "SamyNative");
         webView.setWebViewClient(new WebViewClient() {
@@ -167,6 +184,32 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == CONTACT_PICKER_REQUEST) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                String name = "";
+                String phone = "";
+                try (Cursor cursor = getContentResolver().query(
+                        data.getData(),
+                        new String[]{
+                                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                                ContactsContract.CommonDataKinds.Phone.NUMBER
+                        }, null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        name = cursor.getString(0);
+                        phone = cursor.getString(1);
+                    }
+                } catch (Exception ignored) {
+                    // Keep the form unchanged if the selected contact cannot be read.
+                }
+                if (webView != null) {
+                    String script = "window.onSamyContactPicked && window.onSamyContactPicked("
+                            + JSONObject.quote(name == null ? "" : name) + ","
+                            + JSONObject.quote(phone == null ? "" : phone) + ");";
+                    webView.evaluateJavascript(script, null);
+                }
+            }
+            return;
+        }
         if (requestCode == FILE_CHOOSER_REQUEST) {
             if (filePathCallback != null) {
                 Uri[] results = null;
