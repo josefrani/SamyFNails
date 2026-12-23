@@ -45,6 +45,11 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Keep the WebView content above Android's system navigation bar.
+        // Android 15 enforces edge-to-edge for apps targeting SDK 35 unless opted out.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(true);
+        }
         requestNotificationPermissionIfNeeded();
         showLogoSplash();
     }
