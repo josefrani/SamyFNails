@@ -9,13 +9,16 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
@@ -48,6 +51,13 @@ public class MainActivity extends Activity {
 
         ImageView logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Clip the splash artwork to a true circle while it spins like a coin.
+        logo.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                outline.setOval(0, 0, view.getWidth(), view.getHeight());
+            }
+        });
+        logo.setClipToOutline(true);
         try (InputStream input = getAssets().open("samyfnails-original-logo.png")) {
             Bitmap bitmap = BitmapFactory.decodeStream(input);
             if (bitmap != null) logo.setImageBitmap(bitmap);
