@@ -1739,6 +1739,22 @@
   $("#admin-manual-date").addEventListener("change", () => loadAdminManualSlots().catch((error) => {
     $("#admin-manual-message").textContent = error.message || "No se pudieron consultar los horarios.";
   }));
+  $("#admin-manual-pick-contact").addEventListener("click", () => {
+    if (window.SamyNative && typeof window.SamyNative.pickContact === "function") {
+      window.SamyNative.pickContact();
+    } else {
+      $("#admin-manual-message").textContent = "La selección de contactos está disponible desde la app Android.";
+    }
+  });
+  window.onSamyContactPicked = (name, phone) => {
+    if (name) $("#admin-manual-name").value = name;
+    if (phone) $("#admin-manual-phone").value = phone;
+    $("#admin-manual-name").dispatchEvent(new Event("input", { bubbles: true }));
+    $("#admin-manual-phone").dispatchEvent(new Event("input", { bubbles: true }));
+    $("#admin-manual-message").textContent = name
+      ? "Contacto cargado. Revisá los datos y elegí el turno."
+      : "No se pudo leer ese contacto.";
+  };
   $("#admin-manual-create").addEventListener("click", createManualBooking);
   $("#admin-add-service").addEventListener("click", createAdminService);
   $("#admin-logo-upload").addEventListener("click", uploadSalonLogo);
