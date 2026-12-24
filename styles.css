@@ -1162,3 +1162,11 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 .admin-revenue-card strong{font-size:19px;color:#604477}
 .admin-revenue-card span,.admin-revenue-stats{font-size:12px;color:#695b70}
 @media(prefers-reduced-motion:reduce){#services-screen .service-icon-wrap.emoji-icon{animation:none}}
+
+.waitlist-entry{margin-top:16px;padding:12px;border:1px solid #eadcf0;border-radius:16px;background:#fbf8fd}
+.waitlist-entry #waitlist-open{display:block;width:100%;text-align:center;font-weight:700;color:#74558b}
+.waitlist-entry #waitlist-form{display:grid;gap:8px;margin-top:10px}
+.admin-waitlist-card{padding:12px;margin:9px 0;border:1px solid #eadfee;border-radius:13px;background:#fff}
+.admin-waitlist-card p{font-size:12px;color:#6b5d72;line-height:1.5}
+.admin-waitlist-card .admin-booking-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.admin-waitlist-card .admin-booking-actions a{padding:7px 9px;background:#f3eaf8;border-radius:9px}
