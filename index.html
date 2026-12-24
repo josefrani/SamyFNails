@@ -127,6 +127,7 @@
           <a class="admin-shortcut" href="#admin-promotions-gallery"><span class="admin-shortcut-icon">✨</span><span>Galería de promociones</span></a>
           <a class="admin-shortcut" href="#admin-work-gallery"><span class="admin-shortcut-icon">💅</span><span>Galería de trabajos</span></a>
           <a class="admin-shortcut" href="#admin-services"><span class="admin-shortcut-icon">💅</span><span>Servicios</span></a>
+          <a class="admin-shortcut" href="#admin-revenue"><span class="admin-shortcut-icon">💜</span><span>Mis ingresos</span></a>
           <a class="admin-shortcut" href="#admin-hours"><span class="admin-shortcut-icon">🕒</span><span>Horarios</span></a>
           <a class="admin-shortcut" href="#admin-history"><span class="admin-shortcut-icon">👥</span><span>Historial</span></a>
         </nav>
@@ -205,6 +206,17 @@
             <button id="admin-add-service" class="primary-button" type="button">Agregar servicio</button>
             <p id="admin-services-message" class="booking-message" role="status"></p>
           </div>
+        </div>
+
+        <div class="admin-section" id="admin-revenue">
+          <h3>Mis ingresos</h3>
+          <p class="field-hint">Configurá el precio de cada servicio. Los nuevos turnos guardan el precio vigente para no modificar el historial cuando cambies una tarifa.</p>
+          <div id="admin-service-prices" class="admin-service-prices"><p class="field-hint">Cargando precios…</p></div>
+          <label for="admin-revenue-month">Mes a consultar</label>
+          <input id="admin-revenue-month" type="month">
+          <div id="admin-revenue-summary" class="admin-revenue-summary"><p class="field-hint">Cargando ingresos…</p></div>
+          <div id="admin-revenue-stats" class="admin-revenue-stats"></div>
+          <p class="field-hint">Los turnos anteriores a esta función no tienen precios históricos guardados; no se les asigna un importe inventado.</p>
         </div>
         <div class="admin-section" id="admin-hours">
           <h3>Horarios de atención</h3>
