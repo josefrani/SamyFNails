@@ -8,9 +8,12 @@ ADAPTIVE_SIZES = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdp
 
 def contain_logo(size, safe_fraction):
     logo = Image.open(SOURCE).convert("RGBA")
-    # Preserve the complete artwork and aspect ratio; do not square-crop it.
+    # Fit the complete artwork into the target canvas. Unlike thumbnail(),
+    # this deliberately scales small source images up to fill the icon.
     limit = int(size * safe_fraction)
-    logo.thumbnail((limit, limit), Image.Resampling.LANCZOS)
+    scale = min(limit / logo.width, limit / logo.height)
+    new_size = (max(1, round(logo.width * scale)), max(1, round(logo.height * scale)))
+    logo = logo.resize(new_size, Image.Resampling.LANCZOS)
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     canvas.alpha_composite(logo, ((size - logo.width) // 2, (size - logo.height) // 2))
     return canvas
@@ -27,4 +30,4 @@ for density, size in ADAPTIVE_SIZES.items():
     folder.mkdir(parents=True, exist_ok=True)
     contain_logo(size, 0.61).save(folder / "ic_launcher_foreground.png", optimize=True)
 
-print("Generated full-artwork launcher icons with transparent backgrounds and adaptive foreground layers.")
+print("Generated full-size full-artwork launcher icons with transparent backgrounds and adaptive foreground layers.")
