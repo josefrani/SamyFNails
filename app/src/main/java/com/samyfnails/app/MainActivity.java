@@ -51,7 +51,8 @@ public class MainActivity extends Activity {
             getWindow().setDecorFitsSystemWindows(true);
         }
         requestNotificationPermissionIfNeeded();
-        showLogoSplash();
+        // Open directly; the previous 2-second spinning splash was intentionally removed.
+        openMainApp();
     }
 
     private void showLogoSplash() {
