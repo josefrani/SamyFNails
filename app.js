@@ -1832,6 +1832,14 @@
         const info = document.createElement("p");
         info.textContent = booking.duration_minutes + " min · " + booking.status;
         item.append(date, info);
+        if (booking.status === "confirmado" && bookingHasPassed(booking)) {
+          const done = document.createElement("button");
+          done.type = "button";
+          done.className = "history-archive-button";
+          done.textContent = "Marcar como realizado";
+          done.addEventListener("click", () => updateBookingStatus(booking.id, "realizado"));
+          item.append(done);
+        }
         details.append(item);
       });
       target.append(details);
