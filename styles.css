@@ -1205,3 +1205,10 @@ footer .footer-contacts a{
   .app-shell{padding-bottom:calc(82px + env(safe-area-inset-bottom, 0px))}
   footer .footer-contacts{margin-top:14px!important;gap:10px!important}
 }
+
+
+/* Último ajuste visual: quitar aire superior vacío y dar un poco más de presencia a las fotos de servicios */
+.app-shell{padding-top:8px}
+#services-screen .service-card{min-height:188px}
+@media(min-width:480px){#services-screen .service-card{min-height:214px}}
+@media(max-width:360px){#services-screen .service-card{min-height:162px}}
