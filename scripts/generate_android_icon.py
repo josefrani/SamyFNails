@@ -2,7 +2,7 @@ from PIL import Image
 from pathlib import Path
 
 ROOT = Path("app/src/main/res")
-SOURCE = Path("app/src/main/assets/samyfnails-original-logo.png")
+SOURCE = Path("app/src/main/assets/launcher-icon-original.png")
 SIZES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 
 def make_icon(size):

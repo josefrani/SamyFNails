@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         logo.setClipToOutline(true);
         try (InputStream input = getAssets().open("samyfnails-original-logo.png")) {
             Bitmap bitmap = BitmapFactory.decodeStream(input);
-            if (bitmap != null) logo.setImageBitmap(bitmap);
+            if (bitmap != null) logo.setImageBitmap(makeCircularLogo(bitmap));
         } catch (Exception ignored) {
             // Continue to the app even if the splash image cannot be loaded.
         }
@@ -94,6 +94,29 @@ public class MainActivity extends Activity {
             }
         });
         spin.start();
+    }
+
+
+    // Crop the supplied artwork to a true circle with antialiased transparent edges.
+    // This removes the rectangular image corners without tinting or changing its colors.
+    private Bitmap makeCircularLogo(Bitmap source) {
+        int side = Math.min(source.getWidth(), source.getHeight());
+        Bitmap output = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(output);
+        android.graphics.Paint paint = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+        android.graphics.BitmapShader shader = new android.graphics.BitmapShader(
+                source, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
+        float scale = (float) side / Math.min(source.getWidth(), source.getHeight());
+        float dx = (side - source.getWidth() * scale) / 2f;
+        float dy = (side - source.getHeight() * scale) / 2f;
+        android.graphics.Matrix matrix = new android.graphics.Matrix();
+        matrix.setScale(scale, scale);
+        matrix.postTranslate(dx, dy);
+        shader.setLocalMatrix(matrix);
+        paint.setShader(shader);
+        canvas.drawCircle(side / 2f, side / 2f, side / 2f, paint);
+        return output;
     }
 
     private void openMainApp() {
