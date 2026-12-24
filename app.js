@@ -730,12 +730,107 @@
     adminMessage("Sesión cerrada.");
   }
 
+
+  let adminServicePrices = {};
+  let adminRevenueItems = [];
+  function moneyARS(value) {
+    return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(Number(value) || 0);
+  }
+  async function loadAdminRevenue() {
+    const priceTarget = $("#admin-service-prices");
+    const monthInput = $("#admin-revenue-month");
+    if (!monthInput.value) monthInput.value = localDateString().slice(0,7);
+    try {
+      const [priceRows, itemRows, serviceRows] = await Promise.all([
+        adminApi("/rest/v1/service_prices?select=service_id,price"),
+        adminApi("/rest/v1/booking_service_items?select=booking_id,service_id,service_name,price"),
+        adminApi("/rest/v1/services?select=id,name&order=name.asc")
+      ]);
+      adminServicePrices = Object.fromEntries((priceRows || []).map(row => [row.service_id, Number(row.price) || 0]));
+      adminRevenueItems = itemRows || [];
+      priceTarget.replaceChildren();
+      (serviceRows || []).forEach(service => {
+        const row = document.createElement("div"); row.className = "admin-service-price-row";
+        const label = document.createElement("label"); label.textContent = service.name;
+        const input = document.createElement("input"); input.type = "number"; input.min = "0"; input.step = "100"; input.inputMode = "numeric";
+        input.value = String(adminServicePrices[service.id] || 0); input.setAttribute("aria-label", "Precio de " + service.name);
+        const save = document.createElement("button"); save.type = "button"; save.textContent = "Guardar";
+        save.addEventListener("click", async () => {
+          const price = Number(input.value);
+          if (!Number.isFinite(price) || price < 0) { alert("Ingresá un precio válido."); return; }
+          save.disabled = true;
+          try {
+            await adminApi("/rest/v1/service_prices?on_conflict=service_id", {
+              method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+              body: { service_id: service.id, price, updated_at: new Date().toISOString() }
+            });
+            adminServicePrices[service.id] = price;
+            save.textContent = "Guardado";
+            renderAdminRevenue();
+            setTimeout(() => { save.textContent = "Guardar"; }, 1300);
+          } catch (error) { alert(error.message || "No se pudo guardar el precio."); }
+          finally { save.disabled = false; }
+        });
+        row.append(label, input, save); priceTarget.append(row);
+      });
+      renderAdminRevenue();
+    } catch (error) {
+      priceTarget.textContent = error.message || "No se pudieron cargar los precios.";
+      $("#admin-revenue-summary").textContent = "No se pudieron cargar los ingresos.";
+    }
+  }
+  function renderAdminRevenue() {
+    const month = $("#admin-revenue-month")?.value || localDateString().slice(0,7);
+    const monthBookings = (cachedAdminBookings || []).filter(b => String(b.booking_date).slice(0,7) === month);
+    const itemsByBooking = new Map();
+    adminRevenueItems.forEach(item => {
+      if (!itemsByBooking.has(item.booking_id)) itemsByBooking.set(item.booking_id, []);
+      itemsByBooking.get(item.booking_id).push(item);
+    });
+    let realized = 0, projected = 0, realizedCount = 0, projectedCount = 0;
+    const serviceCounts = new Map(), dayCounts = new Map(), hourCounts = new Map();
+    monthBookings.forEach(booking => {
+      const items = itemsByBooking.get(booking.id) || [];
+      const amount = items.reduce((sum,item) => {
+        const price = Number(item.price) || 0;
+        return sum + (price || (booking.status === "confirmado" && String(booking.booking_date) >= localDateString() ? (adminServicePrices[item.service_id] || 0) : 0));
+      }, 0);
+      if (booking.status === "realizado") { realized += amount; realizedCount++; }
+      if (booking.status === "confirmado" && String(booking.booking_date) >= localDateString()) { projected += amount; projectedCount++; }
+      if (["realizado","confirmado"].includes(booking.status)) {
+        items.forEach(item => serviceCounts.set(item.service_name, (serviceCounts.get(item.service_name) || 0) + 1));
+        const day = new Date(String(booking.booking_date)+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long"});
+        dayCounts.set(day,(dayCounts.get(day)||0)+1);
+        const hour = String(booking.start_time).slice(0,2)+":00";
+        hourCounts.set(hour,(hourCounts.get(hour)||0)+1);
+      }
+    });
+    const summary=$("#admin-revenue-summary"); summary.replaceChildren();
+    const cards=document.createElement("div"); cards.className="admin-revenue-cards";
+    [[ "Ingresos realizados",moneyARS(realized)],["Proyección confirmada",moneyARS(projected)],["Servicios realizados",String(realizedCount)],["Turnos futuros confirmados",String(projectedCount)]].forEach(([label,value])=>{
+      const card=document.createElement("div"); card.className="admin-revenue-card";
+      const strong=document.createElement("strong"); strong.textContent=value;
+      const caption=document.createElement("span"); caption.textContent=label;
+      card.append(strong,caption); cards.append(card);
+    });
+    summary.append(cards);
+    const stats=$("#admin-revenue-stats"); stats.replaceChildren();
+    const best=[...serviceCounts.entries()].sort((a,b)=>b[1]-a[1])[0];
+    const busyDay=[...dayCounts.entries()].sort((a,b)=>b[1]-a[1])[0];
+    const busyHour=[...hourCounts.entries()].sort((a,b)=>b[1]-a[1])[0];
+    const p=document.createElement("p");
+    p.textContent="Más solicitado: "+(best ? best[0]+" ("+best[1]+")" : "sin datos")+
+      " · Día más activo: "+(busyDay ? busyDay[0] : "sin datos")+
+      " · Franja más activa: "+(busyHour ? busyHour[0] : "sin datos");
+    stats.append(p);
+  }
+
   async function loadAdminData() {
     await loadServices();
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
     await Promise.all([
-      loadAdminServices(), loadAdminWeek(), loadAdminBookings(),
+      loadAdminServices(), loadAdminWeek(), loadAdminBookings(), loadAdminRevenue(),
       loadAdminGallery("promotions"), loadAdminGallery("works")
     ]);
     loadPromotion().catch(() => {});
@@ -1703,11 +1798,13 @@
       archivedHistoryClients = new Set(archivedRows?.[0]?.value?.keys || []);
       renderUpcomingBookings(cachedAdminBookings || []);
       renderClientHistory(cachedAdminBookings || []);
+      if ($("#admin-revenue-month")) renderAdminRevenue();
     } catch (error) {
       target.textContent = error.message || "No se pudieron cargar los turnos.";
     }
   }
 
+  $("#admin-revenue-month").addEventListener("change", renderAdminRevenue);
   $("#admin-history-search").addEventListener("input", () => renderClientHistory(cachedAdminBookings));
   $("#admin-history-toggle").addEventListener("click", () => {
     showArchivedHistoryClients = !showArchivedHistoryClients;
