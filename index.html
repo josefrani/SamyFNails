@@ -74,6 +74,22 @@
         </div>
         <div id="agenda" class="agenda" aria-live="polite"></div>
         <p class="calendar-legend">🟢 Disponible · 🔴 Agotado · ⚪ Sin horarios</p>
+
+        <section class="waitlist-entry">
+          <button id="waitlist-open" class="admin-link" type="button">¿No encontrás un horario? Avisame si se libera 💜</button>
+          <div id="waitlist-form" class="hidden">
+            <p class="field-hint">Dejanos tus datos y Samy podrá avisarte si queda un lugar disponible.</p>
+            <label for="waitlist-date">Día que preferís (opcional)</label>
+            <input id="waitlist-date" type="date">
+            <label for="waitlist-time">Horario preferido (opcional)</label>
+            <input id="waitlist-time" type="text" maxlength="80" placeholder="Ej.: por la mañana o después de las 16">
+            <label for="waitlist-note">Comentario (opcional)</label>
+            <input id="waitlist-note" type="text" maxlength="500" placeholder="Contanos si tenés alguna flexibilidad">
+            <button id="waitlist-submit" class="primary-button" type="button">Anotarme en la lista de espera</button>
+            <p id="waitlist-message" class="booking-message" role="status"></p>
+          </div>
+        </section>
+
         <div id="slots-grid" class="hidden"></div>
         <button id="book-button" class="primary-button hidden" disabled>Confirmar turno</button>
         <p id="booking-message" class="booking-message" role="status" aria-live="polite"></p>
@@ -128,6 +144,7 @@
           <a class="admin-shortcut" href="#admin-work-gallery"><span class="admin-shortcut-icon">💅</span><span>Galería de trabajos</span></a>
           <a class="admin-shortcut" href="#admin-services"><span class="admin-shortcut-icon">💅</span><span>Servicios</span></a>
           <a class="admin-shortcut" href="#admin-revenue"><span class="admin-shortcut-icon">💜</span><span>Mis ingresos</span></a>
+          <a class="admin-shortcut" href="#admin-waitlist"><span class="admin-shortcut-icon">⏳</span><span>Lista de espera</span></a>
           <a class="admin-shortcut" href="#admin-hours"><span class="admin-shortcut-icon">🕒</span><span>Horarios</span></a>
           <a class="admin-shortcut" href="#admin-history"><span class="admin-shortcut-icon">👥</span><span>Historial</span></a>
         </nav>
@@ -226,6 +243,12 @@
           <div id="admin-week-editor"></div>
           <button id="admin-save-week" class="primary-button" type="button">Guardar horarios</button>
           <p id="admin-week-message" class="booking-message" role="status"></p>
+        </div>
+
+        <div class="admin-section" id="admin-waitlist">
+          <h3>Lista de espera</h3>
+          <p class="field-hint">Clientas que quieren que les avises si se libera un horario. Podés contactarlas por WhatsApp.</p>
+          <div id="admin-waitlist-items"><p class="field-hint">Cargando lista de espera…</p></div>
         </div>
         <div class="admin-section" id="admin-history">
           <h3>Historial de clientas</h3>
