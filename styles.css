@@ -1170,3 +1170,38 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 .admin-waitlist-card p{font-size:12px;color:#6b5d72;line-height:1.5}
 .admin-waitlist-card .admin-booking-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .admin-waitlist-card .admin-booking-actions a{padding:7px 9px;background:#f3eaf8;border-radius:9px}
+
+
+/* Ajuste final de pie y barra inferior Android — v44 */
+html,body{min-height:100%;min-height:100svh}
+.app-shell{
+  min-height:100vh;
+  min-height:100svh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px));
+}
+footer{
+  position:relative;
+  z-index:1;
+  flex-shrink:0;
+  padding:22px 0 12px;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  color:#5b416d!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.5;
+  text-shadow:0 1px 0 #ffffffb8;
+}
+footer .footer-heart{color:#9b5c91!important;font-size:17px!important}
+footer .footer-contacts{
+  margin-top:12px!important;
+  padding-bottom:4px;
+  gap:14px!important;
+}
+footer .footer-contacts a{
+  min-height:42px;
+  padding:9px 13px!important;
+}
+@media(max-width:390px){
+  .app-shell{padding-bottom:calc(82px + env(safe-area-inset-bottom, 0px))}
+  footer .footer-contacts{margin-top:14px!important;gap:10px!important}
+}
