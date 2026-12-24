@@ -731,6 +731,56 @@
   }
 
 
+
+  async function submitWaitlistEntry() {
+    const name = $("#client-name").value.trim();
+    const phone = $("#client-phone").value.trim();
+    const message = $("#waitlist-message");
+    const button = $("#waitlist-submit");
+    if (!name || !phone) { message.textContent = "Completá tu nombre y teléfono para anotarte."; return; }
+    if (!selectedServices.size) { message.textContent = "Volvé y elegí al menos un servicio."; return; }
+    button.disabled = true; message.textContent = "Anotándote…";
+    try {
+      await api("/rest/v1/samy_waitlist", { method:"POST", body:{
+        client_name:name, client_phone:phone,
+        requested_date:$("#waitlist-date").value || null,
+        preferred_time:$("#waitlist-time").value.trim(),
+        service_ids:[...selectedServices],
+        note:$("#waitlist-note").value.trim()
+      }});
+      message.textContent = "¡Listo! Samy ya tiene tu solicitud y podrá avisarte si se libera un lugar. 💜";
+      message.className = "booking-message success";
+      $("#waitlist-submit").classList.add("hidden");
+    } catch(error) { message.textContent = error.message || "No pudimos anotarte. Intentá nuevamente."; }
+    finally { button.disabled = false; }
+  }
+  async function loadAdminWaitlist() {
+    const target=$("#admin-waitlist-items");
+    target.textContent="Cargando lista de espera…";
+    try {
+      const rows=await adminApi("/rest/v1/samy_waitlist?select=id,client_name,client_phone,requested_date,preferred_time,service_ids,note,status,created_at&status=neq.cancelada&order=created_at.desc&limit=200");
+      target.replaceChildren();
+      if(!rows?.length){target.textContent="Todavía no hay personas en lista de espera.";return;}
+      rows.forEach(entry=>{
+        const card=document.createElement("div");card.className="admin-waitlist-card";
+        const title=document.createElement("strong");title.textContent=entry.client_name+" · "+entry.status;
+        const details=document.createElement("p");
+        const chosen=(entry.service_ids||[]).map(id=>services.find(s=>s.id===id)?.name).filter(Boolean).join(" + ");
+        details.textContent=[entry.client_phone,entry.requested_date||"Fecha flexible",entry.preferred_time||"Horario flexible",chosen,entry.note].filter(Boolean).join(" · ");
+        const actions=document.createElement("div");actions.className="admin-booking-actions";
+        const wa=document.createElement("a");wa.className="admin-link";wa.target="_blank";wa.rel="noopener noreferrer";
+        wa.href="https://wa.me/"+String(entry.client_phone).replace(/[^0-9]/g,"");
+        wa.textContent="Contactar por WhatsApp";actions.append(wa);
+        [["Marcar avisada","avisada"],["Reservada","reservada"]].forEach(([label,status])=>{
+          const btn=document.createElement("button");btn.type="button";btn.textContent=label;
+          btn.addEventListener("click",async()=>{btn.disabled=true;try{await adminApi("/rest/v1/samy_waitlist?id=eq."+encodeURIComponent(entry.id),{method:"PATCH",body:{status}});await loadAdminWaitlist();}catch(e){alert(e.message||"No se pudo actualizar.");btn.disabled=false;}});
+          actions.append(btn);
+        });
+        card.append(title,details,actions);target.append(card);
+      });
+    } catch(error) {target.textContent=error.message||"No se pudo cargar la lista de espera.";}
+  }
+
   let adminServicePrices = {};
   let adminRevenueItems = [];
   function moneyARS(value) {
@@ -830,7 +880,7 @@
     const value = $("#admin-week").value || localDateString();
     $("#admin-week").value = value;
     await Promise.all([
-      loadAdminServices(), loadAdminWeek(), loadAdminBookings(), loadAdminRevenue(),
+      loadAdminServices(), loadAdminWeek(), loadAdminBookings(), loadAdminRevenue(), loadAdminWaitlist(),
       loadAdminGallery("promotions"), loadAdminGallery("works")
     ]);
     loadPromotion().catch(() => {});
@@ -1822,6 +1872,8 @@
     }
   }
 
+  $("#waitlist-open").addEventListener("click", () => { $("#waitlist-form").classList.toggle("hidden"); $("#waitlist-date").min = localDateString(); });
+  $("#waitlist-submit").addEventListener("click", submitWaitlistEntry);
   $("#admin-open").addEventListener("click", () => openAdminPanel().catch((error) => adminMessage(error.message)));
   $("#admin-close").addEventListener("click", () => $("#admin-panel").classList.add("hidden"));
   $("#admin-login-button").addEventListener("click", adminLogin);
