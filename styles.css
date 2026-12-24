@@ -1148,7 +1148,7 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 
 /* Movimiento delicado de iconos de servicios */
 @keyframes samy-icon-float { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-3px) rotate(-2deg)} }
-#services-screen .service-icon-wrap.emoji-icon{animation:samy-icon-float 3.8s ease-in-out infinite;transform-origin:50% 60%}
+#services-screen .service-icon-wrap{animation:samy-icon-float 3.8s ease-in-out infinite;transform-origin:50% 60%}
 #services-screen .service-card:nth-child(2) .service-icon-wrap{animation-delay:.35s}
 #services-screen .service-card:nth-child(3) .service-icon-wrap{animation-delay:.7s}
 #services-screen .service-card:nth-child(4) .service-icon-wrap{animation-delay:1.05s}
@@ -1161,7 +1161,7 @@ footer .footer-contacts .whatsapp-contact{color:#fff;background:#25d366;border:1
 .admin-revenue-card{padding:13px;border-radius:14px;background:#f6f0fa;display:flex;flex-direction:column;gap:5px}
 .admin-revenue-card strong{font-size:19px;color:#604477}
 .admin-revenue-card span,.admin-revenue-stats{font-size:12px;color:#695b70}
-@media(prefers-reduced-motion:reduce){#services-screen .service-icon-wrap.emoji-icon{animation:none}}
+@media(prefers-reduced-motion:reduce){#services-screen .service-icon-wrap{animation:none}}
 
 .waitlist-entry{margin-top:16px;padding:12px;border:1px solid #eadcf0;border-radius:16px;background:#fbf8fd}
 .waitlist-entry #waitlist-open{display:block;width:100%;text-align:center;font-weight:700;color:#74558b}
