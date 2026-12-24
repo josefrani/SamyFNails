@@ -51,8 +51,8 @@ public class MainActivity extends Activity {
             getWindow().setDecorFitsSystemWindows(true);
         }
         requestNotificationPermissionIfNeeded();
-        // Open directly; the previous 2-second spinning splash was intentionally removed.
-        openMainApp();
+        // Show the official Samy FNails logo spinning like a coin for two seconds.
+        showLogoSplash();
     }
 
     private void showLogoSplash() {
