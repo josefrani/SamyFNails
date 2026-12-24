@@ -1212,3 +1212,9 @@ footer .footer-contacts a{
 #services-screen .service-card{min-height:188px}
 @media(min-width:480px){#services-screen .service-card{min-height:214px}}
 @media(max-width:360px){#services-screen .service-card{min-height:162px}}
+
+
+/* Correcciones solicitadas: iconos de servicio un poco mayores y encabezado sin franja vacía */
+.app-shell{padding-top:8px!important}
+#services-screen .service-icon-wrap{width:clamp(60px,17vw,76px);height:clamp(60px,17vw,76px);border-radius:21px}
+@media(max-width:360px){#services-screen .service-icon-wrap{width:60px;height:60px;border-radius:18px}}

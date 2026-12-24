@@ -18,6 +18,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.ValueCallback;
@@ -45,6 +46,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Hide the unused Android status-bar strip; the app starts at the top edge.
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         // Keep the WebView content above Android's system navigation bar.
         // Android 15 enforces edge-to-edge for apps targeting SDK 35 unless opted out.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
