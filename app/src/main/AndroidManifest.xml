@@ -4,8 +4,8 @@
     <application
         android:allowBackup="false"
         android:label="Samy FNails (nueva)"
-        android:icon="@mipmap/ic_launcher_legacy"
-        android:roundIcon="@mipmap/ic_launcher_legacy"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
         <activity
