@@ -22,7 +22,7 @@ for density, size in LEGACY_SIZES.items():
     folder = ROOT / f"mipmap-{density}"
     folder.mkdir(parents=True, exist_ok=True)
     contain_logo(size * 4, 0.86).resize((size, size), Image.Resampling.LANCZOS).save(
-        folder / "ic_launcher.png", optimize=True
+        folder / "ic_launcher_legacy.png", optimize=True
     )
 
 for density, size in ADAPTIVE_SIZES.items():
