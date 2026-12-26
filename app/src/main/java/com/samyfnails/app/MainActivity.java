@@ -9,7 +9,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.Outline;
 import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
@@ -19,7 +18,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
-import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
@@ -63,17 +61,16 @@ public class MainActivity extends Activity {
         splash.setBackgroundColor(Color.rgb(240, 216, 233));
 
         ImageView logo = new ImageView(this);
+        // Keep the complete original artwork. Do not crop it into a circle or
+        // render it through an intermediate bitmap, which softens fine details.
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        // Clip the splash artwork to a true circle while it spins like a coin.
-        logo.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View view, Outline outline) {
-                outline.setOval(0, 0, view.getWidth(), view.getHeight());
-            }
-        });
-        logo.setClipToOutline(true);
+        logo.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         try (InputStream input = getAssets().open("samyfnails-original-logo.png")) {
-            Bitmap bitmap = BitmapFactory.decodeStream(input);
-            if (bitmap != null) logo.setImageBitmap(makeCircularLogo(bitmap));
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            options.inScaled = false;
+            Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
+            if (bitmap != null) logo.setImageBitmap(bitmap);
         } catch (Exception ignored) {
             // Continue to the app even if the splash image cannot be loaded.
         }
@@ -99,28 +96,6 @@ public class MainActivity extends Activity {
         spin.start();
     }
 
-
-    // Crop the supplied artwork to a true circle with antialiased transparent edges.
-    // This removes the rectangular image corners without tinting or changing its colors.
-    private Bitmap makeCircularLogo(Bitmap source) {
-        int side = Math.min(source.getWidth(), source.getHeight());
-        Bitmap output = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
-        android.graphics.Canvas canvas = new android.graphics.Canvas(output);
-        android.graphics.Paint paint = new android.graphics.Paint(
-                android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
-        android.graphics.BitmapShader shader = new android.graphics.BitmapShader(
-                source, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP);
-        float scale = (float) side / Math.min(source.getWidth(), source.getHeight());
-        float dx = (side - source.getWidth() * scale) / 2f;
-        float dy = (side - source.getHeight() * scale) / 2f;
-        android.graphics.Matrix matrix = new android.graphics.Matrix();
-        matrix.setScale(scale, scale);
-        matrix.postTranslate(dx, dy);
-        shader.setLocalMatrix(matrix);
-        paint.setShader(shader);
-        canvas.drawCircle(side / 2f, side / 2f, side / 2f, paint);
-        return output;
-    }
 
     private void openMainApp() {
         webView = new WebView(this);
