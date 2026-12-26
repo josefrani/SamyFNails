@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
@@ -16,6 +17,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
@@ -61,10 +63,16 @@ public class MainActivity extends Activity {
         splash.setBackgroundColor(Color.rgb(240, 216, 233));
 
         ImageView logo = new ImageView(this);
-        // Keep the complete original artwork. Do not crop it into a circle or
-        // render it through an intermediate bitmap, which softens fine details.
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        logo.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // Clip the spinning artwork to a true circular coin shape.
+        // Hardware clipping keeps the edge smooth without creating a low-res bitmap.
+        logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        logo.setLayerType(View.LAYER_TYPE.HARDWARE, null);
+        logo.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                outline.setOval(0, 0, view.getWidth(), view.getHeight());
+            }
+        });
+        logo.setClipToOutline(true);
         try (InputStream input = getAssets().open("samyfnails-original-logo.png")) {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inPreferredConfig = Bitmap.Config.ARGB_8888;
