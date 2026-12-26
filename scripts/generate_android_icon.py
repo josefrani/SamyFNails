@@ -13,8 +13,8 @@ def circular_artwork(size):
     # apply alpha outside that circle so Android cannot show a white/black tile.
     w, h = source.size
     # Source artwork: circular border centered approximately at (0.513w, 0.501h).
-    cx, cy = w * 0.513, h * 0.501
-    radius = min(w * 0.497, h * 0.464)
+    cx, cy = w * 0.508, h * 0.501
+    radius = min(w * 0.492, h * 0.459)
     left, top = cx - radius, cy - radius
     right, bottom = cx + radius, cy + radius
     source = source.crop((round(left), round(top), round(right), round(bottom)))
