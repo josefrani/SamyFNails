@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         // Clip the spinning artwork to a true circular coin shape.
         // Hardware clipping keeps the edge smooth without creating a low-res bitmap.
         logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        logo.setLayerType(View.LAYER_TYPE.HARDWARE, null);
+        logo.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         logo.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline outline) {
                 outline.setOval(0, 0, view.getWidth(), view.getHeight());
